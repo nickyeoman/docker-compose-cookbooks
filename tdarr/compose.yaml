@@ -9,16 +9,19 @@ services:
       - ${VOL_PATH:-/data}/tdarr/cache:/temp
       - ${TDARR_MEDIA:-/data/media}:/media
     environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK_SET=002
       - TZ=${TZ:-America/Vancouver}
       - serverIP=0.0.0.0
-      - serverPort=${TDARR_SERVER_PORT:-8266}
-      - webUIPort=${TDARR_PORT:-8265}
+      - serverPort=8266
+      - webUIPort=8265
       - internalNode=true
       - inContainer=true
       - nodeName=${TDARR_NODE_NAME:-InternalNode}
     ports:
-      - ${TDARR_PORT:-8265}:8265
-      - ${TDARR_SERVER_PORT:-8266}:8266
+      - "${TDARR_PORT:-8265}:8265"
+      - "${TDARR_SERVER_PORT:-8266}:8266"
     networks:
       - proxy
 
