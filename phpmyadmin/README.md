@@ -88,7 +88,7 @@ docker run -d \
 -   Don't set `PMA_USER` / `PMA_PASSWORD`: they log everyone who opens
     the page straight in as that user, with no password prompt.
 -   The login page is a target for password guessing against your
-    databases. Put an NPM Access List (or Authelia/forward auth) in front
+    databases. Put an NPM Access List (or `tinyauth` forward auth) in front
     of it, or don't expose it publicly and use the host port over a VPN.
 -   With `PMA_ARBITRARY=1`, anyone who reaches the page can try to log in
     to any database on the networks phpMyAdmin is attached to — attach
