@@ -9,9 +9,12 @@ services:
       - ${VOL_PATH:-/data}/vaultwarden:/data
 
     environment:
-      - DOMAIN=${VAULT_DOMAIN:-http://localhost:8083}
+      - DOMAIN=${VAULT_DOMAIN:-https://vault.example.com}
       - SIGNUPS_ALLOWED=${VAULT_SIGNUPS_ALLOWED:-false}
+      - INVITATIONS_ALLOWED=${VAULT_INVITATIONS_ALLOWED:-true}
+      - SHOW_PASSWORD_HINT=${VAULT_SHOW_PASSWORD_HINT:-false}
       - ADMIN_TOKEN=${VAULT_ADMIN_TOKEN}
+      - LOG_LEVEL=${VAULT_LOG_LEVEL:-warn}
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_FROM=${SMTP_FROM}
       - SMTP_PORT=${SMTP_PORT:-587}
