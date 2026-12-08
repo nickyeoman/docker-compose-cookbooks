@@ -1,0 +1,28 @@
+# Tinyauth — forward-auth login gate for Nginx Proxy Manager
+
+services:
+  tinyauth:
+    image: ${TINYAUTH_IMAGE:-ghcr.io/tinyauthapp/tinyauth:v5}
+    restart: ${TINYAUTH_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/tinyauth:/data
+    environment:
+      - TINYAUTH_APPURL=${TINYAUTH_APPURL:-https://tinyauth.example.com}
+      - TINYAUTH_AUTH_USERS=${TINYAUTH_AUTH_USERS:-}
+      - TINYAUTH_AUTH_SECURECOOKIE=${TINYAUTH_SECURECOOKIE:-true}
+      - TINYAUTH_AUTH_SESSIONEXPIRY=${TINYAUTH_SESSIONEXPIRY:-86400}
+      - TINYAUTH_AUTH_TRUSTEDPROXIES=${TINYAUTH_TRUSTEDPROXIES:-}
+      - TINYAUTH_OAUTH_WHITELIST=${TINYAUTH_OAUTH_WHITELIST:-}
+      - TINYAUTH_DATABASE_PATH=/data/tinyauth.db
+      - TINYAUTH_OIDC_PRIVATEKEYPATH=/data/tinyauth_oidc_key
+      - TINYAUTH_OIDC_PUBLICKEYPATH=/data/tinyauth_oidc_key.pub
+      - TINYAUTH_LOG_LEVEL=${TINYAUTH_LOG_LEVEL:-info}
+      - TINYAUTH_ANALYTICS_ENABLED=${TINYAUTH_ANALYTICS_ENABLED:-false}
+    ports:
+      - "${TINYAUTH_PORT:-3000}:3000"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
