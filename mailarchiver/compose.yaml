@@ -1,14 +1,25 @@
+# Mail Archiver
+
 services:
   mailarchiver:
     image: ${MAILARCHIVER_IMAGE:-s1t5/mailarchiver:latest}
     restart: ${MAILARCHIVER_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/mailarchiver/keys:/app/DataProtection-Keys
+      - ${VOL_PATH:-/data}/mailarchiver/import:/data/import
     environment:
       - ConnectionStrings__DefaultConnection=Host=mailarchiver-db;Database=MailArchiver;Username=mailuser;Password=${MAILARCHIVER_DB_PASSWORD:-ChangeThisPassword}
       - Authentication__Username=${MAILARCHIVER_USERNAME:-admin}
       - Authentication__Password=${MAILARCHIVER_PASSWORD:-ChangeThisPassword}
-      - TimeZone__DisplayTimeZoneId=${MAILARCHIVER_TIMEZONE:-America/Vancouver}
+      - Authentication__SessionTimeoutMinutes=${MAILARCHIVER_SESSION_TIMEOUT:-60}
+      - Authentication__CookieSameSite=Lax
+      - MailSync__IntervalMinutes=${MAILARCHIVER_SYNC_INTERVAL:-15}
+      - MailSync__FullSyncIntervalHours=${MAILARCHIVER_FULL_SYNC_HOURS:-24}
+      - TimeZone__DisplayTimeZoneId=${TZ:-America/Vancouver}
+      - LocalImport__AllowedPaths__0=/data/import
+      - Npgsql__CommandTimeout=900
     ports:
-      - ${MAILARCHIVER_PORT:-5000}:5000
+      - "${MAILARCHIVER_PORT:-5000}:5000"
     networks:
       - proxy
       - internal
@@ -16,7 +27,7 @@ services:
       - mailarchiver-db
 
   mailarchiver-db:
-    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    image: ${MAILARCHIVER_POSTGRES_IMAGE:-postgres:17-alpine}
     restart: ${MAILARCHIVER_RESTART:-unless-stopped}
     volumes:
       - ${VOL_PATH:-/data}/mailarchiver/db:/var/lib/postgresql/data
@@ -31,3 +42,4 @@ networks:
   proxy:
     external: true
   internal:
+    driver: bridge
