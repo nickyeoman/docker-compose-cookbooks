@@ -1,0 +1,66 @@
+# Monica Personal CRM
+
+x-monica-env: &monica-env
+  - APP_KEY=${MONICA_APP_KEY:-ChangeThisPassword}
+  - APP_URL=${MONICA_APP_URL:-https://monica.example.com}
+  - APP_ENV=production
+  - APP_TRUSTED_PROXIES=*
+  - APP_DISABLE_SIGNUP=${MONICA_DISABLE_SIGNUP:-true}
+  - DB_HOST=monica-db
+  - DB_DATABASE=monica
+  - DB_USERNAME=monica
+  - DB_PASSWORD=${MONICA_DB_PASSWORD:-ChangeThisPassword}
+  - MAIL_MAILER=${MONICA_MAIL_MAILER:-log}
+  - MAIL_HOST=${MONICA_MAIL_HOST:-}
+  - MAIL_PORT=${MONICA_MAIL_PORT:-587}
+  - MAIL_USERNAME=${MONICA_MAIL_USERNAME:-}
+  - MAIL_PASSWORD=${MONICA_MAIL_PASSWORD:-}
+  - MAIL_ENCRYPTION=${MONICA_MAIL_ENCRYPTION:-tls}
+  - MAIL_FROM_ADDRESS=${MONICA_MAIL_FROM_ADDRESS:-monica@example.com}
+  - MAIL_FROM_NAME=Monica
+
+services:
+  monica:
+    image: ${MONICA_IMAGE:-monica:latest}
+    restart: ${MONICA_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/monica/storage:/var/www/html/storage
+    environment: *monica-env
+    ports:
+      - "${MONICA_PORT:-8081}:80"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - monica-db
+
+  monica-cron:
+    image: ${MONICA_IMAGE:-monica:latest}
+    restart: ${MONICA_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/monica/storage:/var/www/html/storage
+    environment: *monica-env
+    networks:
+      - internal
+    depends_on:
+      - monica-db
+    command: cron.sh
+
+  monica-db:
+    image: ${MONICA_DB_IMAGE:-mariadb:11}
+    restart: ${MONICA_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/monica/db:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MONICA_MYSQL_ROOT_PASSWORD:-ChangeThisPassword}
+      - MYSQL_DATABASE=monica
+      - MYSQL_USER=monica
+      - MYSQL_PASSWORD=${MONICA_DB_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
