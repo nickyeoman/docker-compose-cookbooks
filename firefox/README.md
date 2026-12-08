@@ -1,0 +1,98 @@
+# Firefox
+
+## Overview
+
+Firefox running in a container, used from any web browser (or a VNC
+client). Useful as a remote/isolated browser: a stable session you can
+reach from anywhere, a browser inside your LAN, or a throwaway place to
+open untrusted links. Built on jlesage's GUI base image, so the web UI
+also has clipboard sharing, audio, a file manager and notifications.
+
+## Project Details
+
+-   **Project Repository:** [github.com/jlesage/docker-firefox](https://github.com/jlesage/docker-firefox)
+-   **Container Image:** [Docker Hub](https://hub.docker.com/r/jlesage/firefox)
+-   **Documentation:** [README](https://github.com/jlesage/docker-firefox#readme)
+-   **Reverse Proxy Port:** `5800` (HTTPS — see Network Notes)
+
+## Getting Started
+
+1. Copy `sample.env` to `.env` and set `FIREFOX_WEB_PASSWORD`
+2. In Nginx Proxy Manager, add a proxy host with **Scheme `https`** →
+   `firefox:5800`, enable **Websockets Support**, and request an SSL
+   certificate
+3. Start the container: `docker compose up -d`
+4. Open `https://<your-domain>` and sign in with the web username and
+   password. Locally: `https://<host>:5800` (accept the self-signed
+   certificate warning)
+
+## Environment Variable Notes
+
+    FIREFOX_WEB_USERNAME / FIREFOX_WEB_PASSWORD – login for the web UI
+    FIREFOX_KEEP_APP_RUNNING – relaunch Firefox if it is closed (default 1)
+    FIREFOX_DISPLAY_WIDTH / _HEIGHT – virtual screen size (1920x1080)
+    FIREFOX_SHM_SIZE – shared memory for the container (default 2g)
+    FIREFOX_PORT – host port for the web UI (default 5800)
+    TZ – timezone (default America/Vancouver)
+
+`SECURE_CONNECTION=1` and `WEB_AUTHENTICATION=1` are fixed in the compose
+file: web authentication only works over the container's HTTPS, and this
+container is a full browser session that must never be open to anyone.
+More options (VNC password, dark mode, language) are listed in the
+[image README](https://github.com/jlesage/docker-firefox#environment-variables).
+
+## Volume Notes
+
+-   `${VOL_PATH:-/data}/firefox/config` → `/config` — Firefox profile
+    (bookmarks, history, extensions, saved logins, cookies) and container
+    settings. Created on first start. Back it up to keep the profile, and
+    treat it as sensitive: it holds live sessions and saved passwords.
+-   Downloads land in `/config/downloads`; use the web UI's file manager
+    to get them out.
+
+## Network Notes
+
+Requires proxy network. Because `SECURE_CONNECTION=1`, port 5800 serves
+**HTTPS with a self-signed certificate**, so the NPM proxy host must use
+scheme `https` (NPM doesn't verify the certificate). Using `http` gives a
+502 or "plain HTTP request was sent to HTTPS port". The display is
+streamed over WebSockets, so Websockets Support is required.
+
+## Docker Run
+
+```bash
+docker run -d \
+  --name=firefox \
+  --restart=unless-stopped \
+  --network=proxy \
+  --shm-size=2g \
+  -e SECURE_CONNECTION=1 \
+  -e WEB_AUTHENTICATION=1 \
+  -e WEB_AUTHENTICATION_USERNAME=user \
+  -e WEB_AUTHENTICATION_PASSWORD=ChangeThisPassword \
+  -p 5800:5800 \
+  -v /data/firefox/config:/config \
+  jlesage/firefox:latest
+```
+
+## Additional Notes / Gotchas
+
+-   Anyone who gets past the login controls a browser with your
+    sessions and saved passwords, on your network. Use a strong password,
+    and consider an NPM Access List or keeping it VPN-only.
+-   Tabs crashing ("Gah. Your tab just crashed") means shared memory is
+    too small — keep `shm_size` at 2g or more.
+-   Clipboard: use the clipboard panel in the web UI's side menu; direct
+    copy/paste between your machine and the remote Firefox may not work.
+-   Web traffic leaves from the Docker host's IP, not your device's.
+
+## Dockhand Stack, Deploy from Git
+
+-   Cookbooks Repository
+-   stackname: firefox
+-   Compose file path: firefox/compose.yaml
+-   Additional env file (optional): firefox/sample.env
+
+Then "Load" firefox/sample.env into the Environment variables in dockhand.
+
+Create the Stack
