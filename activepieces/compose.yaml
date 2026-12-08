@@ -1,0 +1,83 @@
+# Activepieces Automation
+# Based on https://github.com/activepieces/activepieces/blob/main/docker-compose.yml
+
+x-activepieces-env: &activepieces-env
+  AP_ENVIRONMENT: prod
+  AP_FRONTEND_URL: ${ACTIVEPIECES_FRONTEND_URL:-https://activepieces.example.com}
+  AP_ENCRYPTION_KEY: ${ACTIVEPIECES_ENCRYPTION_KEY:-ChangeThisPassword}
+  AP_JWT_SECRET: ${ACTIVEPIECES_JWT_SECRET:-ChangeThisPassword}
+  AP_ENGINE_EXECUTABLE_PATH: dist/packages/engine/main.js
+  AP_EXECUTION_MODE: ${ACTIVEPIECES_EXECUTION_MODE:-UNSANDBOXED}
+  AP_POSTGRES_HOST: activepieces-postgres
+  AP_POSTGRES_PORT: 5432
+  AP_POSTGRES_DATABASE: activepieces
+  AP_POSTGRES_USERNAME: postgres
+  AP_POSTGRES_PASSWORD: ${ACTIVEPIECES_DB_PASSWORD:-ChangeThisPassword}
+  AP_REDIS_HOST: activepieces-redis
+  AP_REDIS_PORT: 6379
+  AP_WEBHOOK_TIMEOUT_SECONDS: ${ACTIVEPIECES_WEBHOOK_TIMEOUT:-30}
+  AP_FLOW_TIMEOUT_SECONDS: ${ACTIVEPIECES_FLOW_TIMEOUT:-600}
+  AP_TRIGGER_DEFAULT_POLL_INTERVAL: ${ACTIVEPIECES_POLL_INTERVAL:-5}
+  AP_TELEMETRY_ENABLED: ${ACTIVEPIECES_TELEMETRY:-false}
+  AP_TEMPLATES_SOURCE_URL: https://cloud.activepieces.com/api/v1/flow-templates
+
+services:
+  activepieces:
+    image: ${ACTIVEPIECES_IMAGE:-ghcr.io/activepieces/activepieces:0.94.0}
+    restart: ${ACTIVEPIECES_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/activepieces/cache:/usr/src/app/cache
+    environment:
+      <<: *activepieces-env
+      AP_CONTAINER_TYPE: APP
+    ports:
+      - "${ACTIVEPIECES_PORT:-8080}:80"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - activepieces-postgres
+      - activepieces-redis
+
+  # Runs the flows; scale with ACTIVEPIECES_WORKERS
+  activepieces-worker:
+    image: ${ACTIVEPIECES_IMAGE:-ghcr.io/activepieces/activepieces:0.94.0}
+    restart: ${ACTIVEPIECES_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/activepieces/cache:/usr/src/app/cache
+    environment:
+      <<: *activepieces-env
+      AP_CONTAINER_TYPE: WORKER
+    networks:
+      - internal
+    depends_on:
+      - activepieces
+    stop_grace_period: 705s
+    deploy:
+      replicas: ${ACTIVEPIECES_WORKERS:-1}
+
+  activepieces-postgres:
+    image: ${ACTIVEPIECES_POSTGRES_IMAGE:-pgvector/pgvector:0.8.0-pg14}
+    restart: ${ACTIVEPIECES_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/activepieces/postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=activepieces
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${ACTIVEPIECES_DB_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+  activepieces-redis:
+    image: ${ACTIVEPIECES_REDIS_IMAGE:-redis:7.0.7}
+    restart: ${ACTIVEPIECES_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/activepieces/redis:/data
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
