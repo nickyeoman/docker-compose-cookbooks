@@ -69,11 +69,6 @@ Use the compose file.
 
 ## Additional Notes / Gotchas
 
--   **Upgrading from the old `rocketchat_dev` stack:** it used MongoDB 4.0
-    with the removed `mmapv1` engine, which current MongoDB can't read.
-    Start fresh, or export with `mongodump` from the old container and
-    `mongorestore` into the new one, then follow Rocket.Chat's upgrade
-    path through intermediate versions.
 -   `rocketchat-mongodb-init` exiting with code 0 is normal; it is safe on
     every start (it skips if the replica set exists). It intentionally
     uses `restart: on-failure`.
