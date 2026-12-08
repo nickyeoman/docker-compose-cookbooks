@@ -95,7 +95,7 @@ docker run -d \
     only the networks you need.
 -   Imports larger than `UPLOAD_LIMIT` fail; raise it, and NPM's
     `client_max_body_size`, for big dumps.
--   Lighter alternative for many database types: `adminer_dev`.
+-   Lighter alternative for many database types: `adminer`.
 
 ## Dockhand Stack, Deploy from Git
 
