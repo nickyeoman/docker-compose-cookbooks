@@ -1,0 +1,94 @@
+# Firefly III Personal Finance
+# Based on https://github.com/firefly-iii/docker (docker-compose-importer.yml)
+
+x-firefly-env: &firefly-env
+  TZ: ${TZ:-America/Vancouver}
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${FIREFLY_APP_KEY:-ChangeThisPassword}
+  APP_URL: ${FIREFLY_APP_URL:-https://firefly.example.com}
+  SITE_OWNER: ${FIREFLY_SITE_OWNER:-admin@example.com}
+  TRUSTED_PROXIES: "**"
+  DB_CONNECTION: mysql
+  DB_HOST: firefly-db
+  DB_PORT: 3306
+  DB_DATABASE: firefly
+  DB_USERNAME: firefly
+  DB_PASSWORD: ${FIREFLY_DB_PASSWORD:-ChangeThisPassword}
+  STATIC_CRON_TOKEN: ${FIREFLY_CRON_TOKEN:-ChangeThisPassword}
+  MAIL_MAILER: ${FIREFLY_MAIL_MAILER:-log}
+  MAIL_HOST: ${FIREFLY_MAIL_HOST:-null}
+  MAIL_PORT: ${FIREFLY_MAIL_PORT:-587}
+  MAIL_FROM: ${FIREFLY_MAIL_FROM:-firefly@example.com}
+  MAIL_USERNAME: ${FIREFLY_MAIL_USERNAME:-null}
+  MAIL_PASSWORD: ${FIREFLY_MAIL_PASSWORD:-null}
+  MAIL_ENCRYPTION: ${FIREFLY_MAIL_ENCRYPTION:-tls}
+
+services:
+  firefly:
+    image: ${FIREFLY_IMAGE:-fireflyiii/core:latest}
+    restart: ${FIREFLY_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/firefly/upload:/var/www/html/storage/upload
+    environment: *firefly-env
+    ports:
+      - "${FIREFLY_PORT:-8089}:8080"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - firefly-db
+    stop_signal: SIGINT
+
+  firefly-importer:
+    image: ${FIREFLY_IMPORTER_IMAGE:-fireflyiii/data-importer:latest}
+    restart: ${FIREFLY_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/firefly/import:/import
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - FIREFLY_III_URL=http://firefly:8080
+      - VANITY_URL=${FIREFLY_APP_URL:-https://firefly.example.com}
+      - FIREFLY_III_ACCESS_TOKEN=${FIREFLY_IMPORTER_ACCESS_TOKEN:-}
+      - TRUSTED_PROXIES=**
+      - IMPORT_DIR_ALLOWLIST=/import
+      - LOG_LEVEL=${FIREFLY_IMPORTER_LOG_LEVEL:-info}
+    ports:
+      - "${FIREFLY_IMPORTER_PORT:-8090}:8080"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - firefly
+
+  # Runs Firefly's daily jobs (recurring transactions, bills, rules)
+  firefly-cron:
+    image: ${FIREFLY_CRON_IMAGE:-alpine:latest}
+    restart: ${FIREFLY_RESTART:-unless-stopped}
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - STATIC_CRON_TOKEN=${FIREFLY_CRON_TOKEN:-ChangeThisPassword}
+    networks:
+      - internal
+    depends_on:
+      - firefly
+    command: sh -c "apk add tzdata && (ln -s /usr/share/zoneinfo/$$TZ /etc/localtime || true) && echo \"0 3 * * * wget -qO- http://firefly:8080/api/v1/cron/$$STATIC_CRON_TOKEN;echo\" | crontab - && exec crond -f -L /dev/stdout"
+
+  firefly-db:
+    image: ${FIREFLY_DB_IMAGE:-mariadb:lts}
+    restart: ${FIREFLY_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/firefly/db:/var/lib/mysql
+    environment:
+      - MYSQL_RANDOM_ROOT_PASSWORD=yes
+      - MYSQL_DATABASE=firefly
+      - MYSQL_USER=firefly
+      - MYSQL_PASSWORD=${FIREFLY_DB_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
