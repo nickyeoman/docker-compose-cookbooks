@@ -1,0 +1,161 @@
+# Zammad Helpdesk
+# Based on https://github.com/zammad/zammad-docker-compose
+
+x-zammad-env: &zammad-env
+  TZ: ${TZ:-America/Vancouver}
+  POSTGRESQL_HOST: zammad-postgresql
+  POSTGRESQL_PORT: 5432
+  POSTGRESQL_DB: zammad_production
+  POSTGRESQL_USER: zammad
+  POSTGRESQL_PASS: ${ZAMMAD_DB_PASSWORD:-ChangeThisPassword}
+  POSTGRESQL_OPTIONS: "?pool=50"
+  REDIS_URL: redis://zammad-redis:6379
+  MEMCACHE_SERVERS: zammad-memcached:11211
+  ELASTICSEARCH_ENABLED: ${ZAMMAD_ELASTICSEARCH_ENABLED:-true}
+  ELASTICSEARCH_SCHEMA: http
+  ELASTICSEARCH_HOST: zammad-elasticsearch
+  ELASTICSEARCH_PORT: 9200
+  NGINX_PORT: 8080
+  NGINX_SERVER_NAME: _
+  NGINX_SERVER_SCHEME: ${ZAMMAD_SERVER_SCHEME:-https}
+  RAILS_TRUSTED_PROXIES: "${ZAMMAD_TRUSTED_PROXIES:-['127.0.0.1', '::1']}"
+
+services:
+  zammad-nginx:
+    image: ${ZAMMAD_IMAGE:-ghcr.io/zammad/zammad:latest}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/storage:/opt/zammad/storage
+    environment: *zammad-env
+    ports:
+      - "${ZAMMAD_PORT:-8080}:8080"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - zammad-railsserver
+    command: ["zammad-nginx"]
+
+  zammad-railsserver:
+    image: ${ZAMMAD_IMAGE:-ghcr.io/zammad/zammad:latest}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/storage:/opt/zammad/storage
+    environment: *zammad-env
+    networks:
+      - internal
+    depends_on:
+      - zammad-postgresql
+      - zammad-redis
+      - zammad-memcached
+    command: ["zammad-railsserver"]
+
+  zammad-scheduler:
+    image: ${ZAMMAD_IMAGE:-ghcr.io/zammad/zammad:latest}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/storage:/opt/zammad/storage
+    environment: *zammad-env
+    networks:
+      - internal
+    depends_on:
+      - zammad-postgresql
+      - zammad-redis
+      - zammad-memcached
+    command: ["zammad-scheduler"]
+
+  zammad-websocket:
+    image: ${ZAMMAD_IMAGE:-ghcr.io/zammad/zammad:latest}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/storage:/opt/zammad/storage
+    environment: *zammad-env
+    networks:
+      - internal
+    depends_on:
+      - zammad-postgresql
+      - zammad-redis
+      - zammad-memcached
+    command: ["zammad-websocket"]
+
+  # One-shot: creates/migrates the database and search index, then exits
+  zammad-init:
+    image: ${ZAMMAD_IMAGE:-ghcr.io/zammad/zammad:latest}
+    restart: on-failure
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/storage:/opt/zammad/storage
+    environment:
+      <<: *zammad-env
+      POSTGRESQL_DB_CREATE: "true"
+    networks:
+      - internal
+    depends_on:
+      - zammad-postgresql
+      - zammad-redis
+      - zammad-memcached
+      - zammad-elasticsearch
+    command: ["zammad-init"]
+    user: 0:0
+
+  zammad-backup:
+    image: ${ZAMMAD_IMAGE:-ghcr.io/zammad/zammad:latest}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/backup:/var/tmp/zammad
+      - ${VOL_PATH:-/data}/zammad/storage:/opt/zammad/storage:ro
+    environment:
+      <<: *zammad-env
+      BACKUP_DIR: /var/tmp/zammad
+      BACKUP_TIME: ${ZAMMAD_BACKUP_TIME:-03:00}
+      HOLD_DAYS: ${ZAMMAD_BACKUP_HOLD_DAYS:-10}
+    networks:
+      - internal
+    depends_on:
+      - zammad-postgresql
+    command: ["zammad-backup"]
+    user: 0:0
+
+  zammad-postgresql:
+    image: ${ZAMMAD_POSTGRES_IMAGE:-postgres:17.5-alpine}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/postgresql:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=zammad_production
+      - POSTGRES_USER=zammad
+      - POSTGRES_PASSWORD=${ZAMMAD_DB_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+  zammad-elasticsearch:
+    image: ${ZAMMAD_ELASTICSEARCH_IMAGE:-elasticsearch:8.19.2}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/elasticsearch:/usr/share/elasticsearch/data
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=${ZAMMAD_ELASTICSEARCH_JAVA_OPTS:--Xms1g -Xmx1g}
+    networks:
+      - internal
+
+  zammad-redis:
+    image: ${ZAMMAD_REDIS_IMAGE:-redis:7.4.5-alpine}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/zammad/redis:/data
+    networks:
+      - internal
+
+  zammad-memcached:
+    image: ${ZAMMAD_MEMCACHED_IMAGE:-memcached:1.6.39-alpine}
+    restart: ${ZAMMAD_RESTART:-unless-stopped}
+    networks:
+      - internal
+    command: memcached -m 256M
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
