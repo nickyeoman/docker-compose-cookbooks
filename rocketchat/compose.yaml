@@ -1,0 +1,58 @@
+# Rocket.Chat
+# Based on https://github.com/RocketChat/rocketchat-compose (compose.yml + database + nats)
+
+services:
+  rocketchat:
+    image: ${ROCKETCHAT_IMAGE:-registry.rocket.chat/rocketchat/rocket.chat:9.1.0}
+    restart: ${ROCKETCHAT_RESTART:-unless-stopped}
+    environment:
+      - ROOT_URL=${ROCKETCHAT_ROOT_URL:-https://chat.example.com}
+      - PORT=3000
+      - MONGO_URL=mongodb://rocketchat-mongodb:27017/rocketchat?replicaSet=rs0
+      - TRANSPORTER=monolith+nats://rocketchat-nats:4222
+      - DEPLOY_METHOD=docker
+      - DEPLOY_PLATFORM=compose
+      - REG_TOKEN=${ROCKETCHAT_REG_TOKEN:-}
+    ports:
+      - "${ROCKETCHAT_PORT:-8093}:3000"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - rocketchat-mongodb
+      - rocketchat-nats
+
+  rocketchat-mongodb:
+    image: ${ROCKETCHAT_MONGODB_IMAGE:-mongodb/mongodb-community-server:8.2-ubi8}
+    restart: ${ROCKETCHAT_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/rocketchat/mongodb:/data/db
+    networks:
+      - internal
+    command: mongod --replSet rs0 --bind_ip_all
+    user: "1001"
+
+  # One-shot: initialises the replica set Rocket.Chat requires, then exits
+  rocketchat-mongodb-init:
+    image: ${ROCKETCHAT_MONGODB_IMAGE:-mongodb/mongodb-community-server:8.2-ubi8}
+    restart: on-failure
+    networks:
+      - internal
+    depends_on:
+      - rocketchat-mongodb
+    command: >
+      bash -c "until mongosh --host rocketchat-mongodb --quiet --eval 'db.adminCommand({ping: 1})'; do sleep 2; done;
+      mongosh --host rocketchat-mongodb --quiet --eval 'try { rs.status() } catch (e) { rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"rocketchat-mongodb:27017\"}]}) }'"
+
+  rocketchat-nats:
+    image: ${ROCKETCHAT_NATS_IMAGE:-nats:2.11-alpine}
+    restart: ${ROCKETCHAT_RESTART:-unless-stopped}
+    networks:
+      - internal
+    command: --http_port 8222
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
