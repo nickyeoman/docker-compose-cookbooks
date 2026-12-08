@@ -1,0 +1,35 @@
+# ntfy Push Notifications
+
+services:
+  ntfy:
+    image: ${NTFY_IMAGE:-binwiederhier/ntfy:latest}
+    restart: ${NTFY_RESTART:-unless-stopped}
+
+    volumes:
+      - ${VOL_PATH:-/data}/ntfy/etc:/etc/ntfy
+      - ${VOL_PATH:-/data}/ntfy/lib:/var/lib/ntfy
+
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - NTFY_BASE_URL=${NTFY_BASE_URL:-https://ntfy.example.com}
+      - NTFY_UPSTREAM_BASE_URL=${NTFY_UPSTREAM_BASE_URL:-https://ntfy.sh}
+      - NTFY_BEHIND_PROXY=true
+      - NTFY_CACHE_FILE=/var/lib/ntfy/cache.db
+      - NTFY_AUTH_FILE=/var/lib/ntfy/auth.db
+      - NTFY_ATTACHMENT_CACHE_DIR=/var/lib/ntfy/attachments
+      - NTFY_AUTH_DEFAULT_ACCESS=${NTFY_AUTH_DEFAULT_ACCESS:-deny-all}
+      - NTFY_ENABLE_LOGIN=${NTFY_ENABLE_LOGIN:-true}
+      - NTFY_ENABLE_SIGNUP=${NTFY_ENABLE_SIGNUP:-false}
+
+    ports:
+      - "${NTFY_PORT:-8084}:80"
+
+    networks:
+      - proxy
+
+    command:
+      - serve
+
+networks:
+  proxy:
+    external: true
