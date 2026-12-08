@@ -1,0 +1,64 @@
+# Directus Headless CMS
+
+services:
+  directus:
+    image: ${DIRECTUS_IMAGE:-directus/directus:12}
+    restart: ${DIRECTUS_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/directus/uploads:/directus/uploads
+      - ${VOL_PATH:-/data}/directus/extensions:/directus/extensions
+    environment:
+      - SECRET=${DIRECTUS_SECRET:-ChangeThisPassword}
+      - PUBLIC_URL=${DIRECTUS_PUBLIC_URL:-https://directus.example.com}
+      - ADMIN_EMAIL=${DIRECTUS_ADMIN_EMAIL:-admin@example.com}
+      - ADMIN_PASSWORD=${DIRECTUS_ADMIN_PASSWORD:-ChangeThisPassword}
+      - DB_CLIENT=mysql
+      - DB_HOST=directus-db
+      - DB_PORT=3306
+      - DB_DATABASE=directus
+      - DB_USER=directus
+      - DB_PASSWORD=${DIRECTUS_DB_PASSWORD:-ChangeThisPassword}
+      - CACHE_ENABLED=true
+      - CACHE_AUTO_PURGE=true
+      - CACHE_STORE=redis
+      - REDIS=redis://directus-redis:6379
+      - WEBSOCKETS_ENABLED=${DIRECTUS_WEBSOCKETS_ENABLED:-false}
+      - EMAIL_TRANSPORT=${DIRECTUS_EMAIL_TRANSPORT:-sendmail}
+      - EMAIL_FROM=${DIRECTUS_EMAIL_FROM:-directus@example.com}
+      - EMAIL_SMTP_HOST=${DIRECTUS_SMTP_HOST:-}
+      - EMAIL_SMTP_PORT=${DIRECTUS_SMTP_PORT:-587}
+      - EMAIL_SMTP_USER=${DIRECTUS_SMTP_USER:-}
+      - EMAIL_SMTP_PASSWORD=${DIRECTUS_SMTP_PASSWORD:-}
+    ports:
+      - "${DIRECTUS_PORT:-8055}:8055"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - directus-db
+      - directus-redis
+
+  directus-db:
+    image: ${DIRECTUS_DB_IMAGE:-mariadb:10.11}
+    restart: ${DIRECTUS_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/directus/db:/var/lib/mysql
+    environment:
+      - MARIADB_DATABASE=directus
+      - MARIADB_USER=directus
+      - MARIADB_PASSWORD=${DIRECTUS_DB_PASSWORD:-ChangeThisPassword}
+      - MARIADB_ROOT_PASSWORD=${DIRECTUS_DB_ROOT_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+  directus-redis:
+    image: ${DIRECTUS_REDIS_IMAGE:-redis:7-alpine}
+    restart: ${DIRECTUS_RESTART:-unless-stopped}
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
