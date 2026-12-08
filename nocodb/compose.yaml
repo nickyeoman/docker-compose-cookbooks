@@ -1,0 +1,54 @@
+# NocoDB (Airtable alternative)
+
+services:
+  nocodb:
+    image: ${NOCODB_IMAGE:-nocodb/nocodb:latest}
+    restart: ${NOCODB_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/nocodb/data:/usr/app/data
+    environment:
+      - NC_DB=pg://nocodb-db:5432?u=nocodb&p=${NOCODB_DB_PASSWORD:-ChangeThisPassword}&d=nocodb
+      - NC_REDIS_URL=redis://nocodb-redis:6379
+      - NC_AUTH_JWT_SECRET=${NOCODB_JWT_SECRET:-ChangeThisPassword}
+      - NC_SITE_URL=${NOCODB_SITE_URL:-https://nocodb.example.com}
+      - NC_INVITE_ONLY_SIGNUP=${NOCODB_INVITE_ONLY:-true}
+      - NC_DISABLE_TELE=${NOCODB_DISABLE_TELEMETRY:-true}
+      - NC_SMTP_HOST=${NOCODB_SMTP_HOST:-}
+      - NC_SMTP_PORT=${NOCODB_SMTP_PORT:-587}
+      - NC_SMTP_FROM=${NOCODB_SMTP_FROM:-}
+      - NC_SMTP_USERNAME=${NOCODB_SMTP_USERNAME:-}
+      - NC_SMTP_PASSWORD=${NOCODB_SMTP_PASSWORD:-}
+    ports:
+      - "${NOCODB_PORT:-8092}:8080"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - nocodb-db
+      - nocodb-redis
+
+  nocodb-db:
+    image: ${NOCODB_POSTGRES_IMAGE:-postgres:17-alpine}
+    restart: ${NOCODB_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/nocodb/db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=nocodb
+      - POSTGRES_USER=nocodb
+      - POSTGRES_PASSWORD=${NOCODB_DB_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+  nocodb-redis:
+    image: ${NOCODB_REDIS_IMAGE:-redis:7-alpine}
+    restart: ${NOCODB_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/nocodb/redis:/data
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
