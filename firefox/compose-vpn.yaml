@@ -1,0 +1,47 @@
+# Firefox (browser in a browser) — all traffic through a VPN via Gluetun
+# Optional alternative to compose.yaml; see "Using a VPN" in README.md
+
+services:
+  gluetun:
+    image: ${GLUETUN_IMAGE:-qmcgaw/gluetun:latest}
+    restart: ${FIREFOX_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/firefox/gluetun:/gluetun
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - VPN_SERVICE_PROVIDER=${GLUETUN_VPN_PROVIDER:-custom}
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=${GLUETUN_WIREGUARD_PRIVATE_KEY:-}
+      - WIREGUARD_ADDRESSES=${GLUETUN_WIREGUARD_ADDRESSES:-}
+      - SERVER_COUNTRIES=${GLUETUN_SERVER_COUNTRIES:-}
+    ports:
+      - "${FIREFOX_PORT:-5800}:5800"
+    networks:
+      - proxy
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+
+  firefox:
+    image: ${FIREFOX_IMAGE:-jlesage/firefox:latest}
+    restart: ${FIREFOX_RESTART:-unless-stopped}
+    shm_size: ${FIREFOX_SHM_SIZE:-2g}
+    volumes:
+      - ${VOL_PATH:-/data}/firefox/config:/config
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - SECURE_CONNECTION=1
+      - WEB_AUTHENTICATION=1
+      - WEB_AUTHENTICATION_USERNAME=${FIREFOX_WEB_USERNAME:-user}
+      - WEB_AUTHENTICATION_PASSWORD=${FIREFOX_WEB_PASSWORD:-ChangeThisPassword}
+      - KEEP_APP_RUNNING=${FIREFOX_KEEP_APP_RUNNING:-1}
+      - DISPLAY_WIDTH=${FIREFOX_DISPLAY_WIDTH:-1920}
+      - DISPLAY_HEIGHT=${FIREFOX_DISPLAY_HEIGHT:-1080}
+    network_mode: service:gluetun
+    depends_on:
+      - gluetun
+
+networks:
+  proxy:
+    external: true

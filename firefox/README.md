@@ -86,6 +86,44 @@ docker run -d \
     copy/paste between your machine and the remote Firefox may not work.
 -   Web traffic leaves from the Docker host's IP, not your device's.
 
+### Using a VPN (compose-vpn.yaml)
+
+`compose-vpn.yaml` is an optional version of this stack that sends all
+of Firefox's traffic through a WireGuard VPN, using a
+[Gluetun](https://github.com/qdm12/gluetun) container. Firefox has no
+network of its own (`network_mode: service:gluetun`), and Gluetun's
+firewall is a kill switch: if the tunnel drops, Firefox is offline rather
+than leaking your real IP.
+
+1. Set up the VPN, either way:
+    -   **Your own WireGuard config** (`GLUETUN_VPN_PROVIDER=custom`,
+        default): save your provider's WireGuard file as
+        `${VOL_PATH:-/data}/firefox/gluetun/wireguard/wg0.conf`
+        (the same kind of file qBittorrent uses)
+    -   **Built-in provider**: set `GLUETUN_VPN_PROVIDER` (e.g.
+        `mullvad`), `GLUETUN_WIREGUARD_PRIVATE_KEY`,
+        `GLUETUN_WIREGUARD_ADDRESSES` and optionally
+        `GLUETUN_SERVER_COUNTRIES` — see the
+        [provider docs](https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers)
+2. Start it: `docker compose -f compose-vpn.yaml up -d`, or set the
+   Dockhand compose file path to `firefox/compose-vpn.yaml`
+3. In NPM, point the proxy host at **`gluetun:5800`** (scheme `https`,
+   Websockets on) instead of `firefox:5800`
+4. Check it: `docker compose -f compose-vpn.yaml logs gluetun` should show
+   your public VPN IP; visit an IP-check site in the remote Firefox
+
+Notes:
+
+-   Ports and the `proxy` network belong to `gluetun`; never add them to
+    `firefox` in this file.
+-   If the VPN is down, the Firefox web page is unreachable too — check
+    Gluetun's logs first.
+-   If `gluetun` is recreated (update, config change), restart `firefox`
+    too (`docker compose -f compose-vpn.yaml up -d --force-recreate`),
+    or it is left without a network.
+-   Use one compose file or the other, not both: they share the same
+    profile folder and port.
+
 ## Dockhand Stack, Deploy from Git
 
 -   Cookbooks Repository

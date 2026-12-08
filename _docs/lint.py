@@ -118,13 +118,15 @@ def check_readme(stack, path):
         err(stack, f"README missing sections: {missing}")
 
 
-def check_env(stack, compose_text, env_path):
+def check_env(stack, compose_text, env_path, extra_text=""):
     envtext = open(env_path).read()
     used = set(re.findall(r"\$\{([A-Z0-9_]+)", compose_text))
     defined = set(re.findall(r"^\s*#?\s*([A-Z0-9_]+)=", envtext, re.M))
     missing = sorted(used - defined - UNIVERSAL_VARS)
     if missing:
         err(stack, f"compose vars missing from sample.env: {missing}")
+    # vars used only by alternative compose files (compose-*.yaml) aren't stale
+    used |= set(re.findall(r"\$\{([A-Z0-9_]+)", extra_text))
     ok = STALE_VARS_OK.get(stack, set())
     if ok is None:
         return
@@ -152,8 +154,13 @@ def main():
             compose_text = check_compose(d, os.path.join(p, "compose.yaml"))
         if "README.md" in files:
             check_readme(d, os.path.join(p, "README.md"))
+        # Alternative compose files (e.g. compose-vpn.yaml) share sample.env
+        extra_text = ""
+        for extra in sorted(f for f in files if f.startswith("compose-") and f.endswith(".yaml")):
+            with open(os.path.join(p, extra)) as fh:
+                extra_text += "\n" + fh.read()
         if compose_text and "sample.env" in files:
-            check_env(d, compose_text, os.path.join(p, "sample.env"))
+            check_env(d, compose_text, os.path.join(p, "sample.env"), extra_text)
 
     for w in warnings:
         print(w)
