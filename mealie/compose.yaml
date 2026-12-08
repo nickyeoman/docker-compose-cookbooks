@@ -1,0 +1,32 @@
+# Mealie Recipe Manager
+
+services:
+  mealie:
+    image: ${MEALIE_IMAGE:-ghcr.io/mealie-recipes/mealie:latest}
+    restart: ${MEALIE_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/mealie:/app/data
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - PUID=${MEALIE_PUID:-1000}
+      - PGID=${MEALIE_PGID:-1000}
+      - BASE_URL=${MEALIE_BASE_URL:-https://mealie.example.com}
+      - ALLOW_SIGNUP=${MEALIE_ALLOW_SIGNUP:-false}
+      - MAX_WORKERS=${MEALIE_MAX_WORKERS:-1}
+      - WEB_CONCURRENCY=${MEALIE_MAX_WORKERS:-1}
+      - SMTP_HOST=${MEALIE_SMTP_HOST:-}
+      - SMTP_PORT=${MEALIE_SMTP_PORT:-587}
+      - SMTP_AUTH_STRATEGY=${MEALIE_SMTP_AUTH_STRATEGY:-TLS}
+      - SMTP_FROM_NAME=${MEALIE_SMTP_FROM_NAME:-Mealie}
+      - SMTP_FROM_EMAIL=${MEALIE_SMTP_FROM_EMAIL:-}
+      - SMTP_USER=${MEALIE_SMTP_USER:-}
+      - SMTP_PASSWORD=${MEALIE_SMTP_PASSWORD:-}
+      - OPENAI_API_KEY=${MEALIE_OPENAI_API_KEY:-}
+    ports:
+      - "${MEALIE_PORT:-9000}:9000"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
