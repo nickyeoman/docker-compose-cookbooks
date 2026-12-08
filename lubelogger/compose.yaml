@@ -1,0 +1,26 @@
+# LubeLogger Vehicle Maintenance
+
+services:
+  lubelogger:
+    image: ${LUBELOGGER_IMAGE:-ghcr.io/hargata/lubelogger:latest}
+    restart: ${LUBELOGGER_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/lubelogger/data:/App/data
+      - ${VOL_PATH:-/data}/lubelogger/keys:/root/.aspnet/DataProtection-Keys
+    environment:
+      - LC_ALL=${LUBELOGGER_LOCALE:-en_US.UTF-8}
+      - LANG=${LUBELOGGER_LOCALE:-en_US.UTF-8}
+      - LUBELOGGER_DOMAIN=${LUBELOGGER_DOMAIN:-https://lubelogger.example.com}
+      - MailConfig__EmailServer=${LUBELOGGER_SMTP_HOST:-}
+      - MailConfig__Port=${LUBELOGGER_SMTP_PORT:-587}
+      - MailConfig__EmailFrom=${LUBELOGGER_SMTP_FROM:-}
+      - MailConfig__Username=${LUBELOGGER_SMTP_USERNAME:-}
+      - MailConfig__Password=${LUBELOGGER_SMTP_PASSWORD:-}
+    ports:
+      - "${LUBELOGGER_PORT:-8091}:8080"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
