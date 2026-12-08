@@ -1,0 +1,20 @@
+# FileBrowser Quantum
+
+services:
+  filebrowser:
+    image: ${FILEBROWSER_IMAGE:-ghcr.io/gtsteffaniak/filebrowser:stable}
+    restart: ${FILEBROWSER_RESTART:-unless-stopped}
+    volumes:
+      - ${FILEBROWSER_FILES:-/data/storage}:/srv
+      - ${VOL_PATH:-/data}/filebrowser/data:/home/filebrowser/data
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - FILEBROWSER_ADMIN_PASSWORD=${FILEBROWSER_ADMIN_PASSWORD:-ChangeThisPassword}
+    ports:
+      - "${FILEBROWSER_PORT:-8088}:80"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

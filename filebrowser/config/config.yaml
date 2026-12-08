@@ -1,10 +1,12 @@
+# Copy to ${VOL_PATH}/filebrowser/data/config.yaml before first start
+# Reference: https://filebrowserquantum.com/en/docs/configuration/
 server:
-  port: 80
-  baseURL:  "/"
   logging:
     - levels: "info|warning|error"
   sources:
     - path: "/srv"
+      config:
+        defaultEnabled: true
 userDefaults:
   preview:
     image: true
