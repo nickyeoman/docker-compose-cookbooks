@@ -1,0 +1,11 @@
+# Copy to ${VOL_PATH}/caddy-proxy/etc/Caddyfile
+{
+	# Let's Encrypt account contact (optional)
+	# email you@domain.tld
+}
+
+# Sites for every host
+import sites/common/*.caddy
+
+# This host's sites, one file per domain: sites/hostOne/com-example.caddy
+import sites/{$CADDY_PROXY_HOST}/*.caddy

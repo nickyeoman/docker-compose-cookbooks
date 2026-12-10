@@ -1,0 +1,23 @@
+# Caddy reverse proxy (replaces nginx-proxy-manager)
+# Needs ${VOL_PATH}/caddy-proxy/etc/Caddyfile before the first start — see README
+
+services:
+  caddy-proxy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: ${CADDY_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/caddy-proxy/etc:/etc/caddy:ro
+      - ${VOL_PATH:-/data}/caddy-proxy/data:/data
+      - ${VOL_PATH:-/data}/caddy-proxy/config:/config
+    environment:
+      - CADDY_PROXY_HOST=${CADDY_PROXY_HOST:?set it to this host's folder name in sites/}
+    ports:
+      - "${CADDY_PROXY_HTTP_PORT:-80}:80"
+      - "${CADDY_PROXY_HTTPS_PORT:-443}:443"
+      - "${CADDY_PROXY_HTTPS_PORT:-443}:443/udp"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

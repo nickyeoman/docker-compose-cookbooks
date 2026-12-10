@@ -1,0 +1,16 @@
+# Caddy (static web server) — for the reverse proxy, see compose-proxy.yaml
+
+services:
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: ${CADDY_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/caddy/site:/usr/share/caddy:ro
+    ports:
+      - "${CADDY_PORT:-8099}:80"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
