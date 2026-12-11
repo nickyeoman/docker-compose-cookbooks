@@ -1,12 +1,12 @@
 # Caddy reverse proxy (replaces nginx-proxy-manager)
-# Needs ${VOL_PATH}/caddy-proxy/etc/Caddyfile before the first start — see README
+# Needs ${VOL_GIT}/Caddyfile before the first start — see README
 
 services:
   caddy-proxy:
     image: ${CADDY_IMAGE:-caddy:2-alpine}
     restart: ${CADDY_RESTART:-unless-stopped}
     volumes:
-      - ${VOL_PATH:-/data}/caddy-proxy/etc:/etc/caddy:ro
+      - ${VOL_GIT:-/git/caddy}:/etc/caddy:ro
       - ${VOL_PATH:-/data}/caddy-proxy/data:/data
       - ${VOL_PATH:-/data}/caddy-proxy/config:/config
     environment:

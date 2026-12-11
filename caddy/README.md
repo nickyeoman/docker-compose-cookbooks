@@ -27,15 +27,16 @@ two options here:
 ### Reverse proxy
 
 1. Create the shared network (once per host): `docker network create proxy`
-2. From this directory, create the config:
+2. Clone your config repo to `/git/caddy`. If it is new, create the config from
+   this directory:
 
 ```bash
-mkdir -p /data/caddy-proxy/etc/sites/common /data/caddy-proxy/etc/sites/hostOne
-cp Caddyfile.proxy.example /data/caddy-proxy/etc/Caddyfile
+mkdir -p /git/caddy/sites/common /git/caddy/sites/HOSTNAME
+cp Caddyfile.proxy.example /git/caddy/Caddyfile
 ```
 
 3. Add a file per domain in this host's folder, e.g.
-   `/data/caddy-proxy/etc/sites/hostOne/com-example.caddy`:
+   `/git/caddy/sites/HOSTNAME/com-example.caddy`:
 
 ```caddyfile
 paperless.example.com {
@@ -47,7 +48,7 @@ docmost.example.com {
 }
 ```
 
-4. Copy `sample.env` to `.env` and set `CADDY_PROXY_HOST=hostOne`
+4. Copy `sample.env` to `.env` and set `CADDY_PROXY_HOST=HOSTNAME`
 5. Start it: `docker compose -p caddy-proxy -f compose-proxy.yaml up -d`
 
 Certificates, the HTTP → HTTPS redirect and websockets need no settings.
@@ -60,6 +61,8 @@ docker exec caddy-proxy-caddy-proxy-1 caddy reload --config /etc/caddy/Caddyfile
 
 ## Environment Variable Notes
 
+    VOL_GIT – path of the git repo holding the reverse proxy config
+      (default /git/caddy)
     CADDY_IMAGE / CADDY_RESTART – used by both compose files
     CADDY_PORT – static web server host port (default 8099)
     CADDY_PROXY_HOST – required by the reverse proxy: this host's folder
@@ -70,7 +73,7 @@ docker exec caddy-proxy-caddy-proxy-1 caddy reload --config /etc/caddy/Caddyfile
 ## Volume Notes
 
     ${VOL_PATH}/caddy/site – static web server files
-    ${VOL_PATH}/caddy-proxy/etc – Caddyfile and sites (back this up)
+    ${VOL_GIT} – git repo with the Caddyfile and sites/
     ${VOL_PATH}/caddy-proxy/data – certificates and keys (back this up)
     ${VOL_PATH}/caddy-proxy/config – last loaded config, saved by Caddy
 
@@ -89,11 +92,11 @@ docker run -d \
   --name caddy-proxy \
   --restart unless-stopped \
   --network proxy \
-  -e CADDY_PROXY_HOST=hostOne \
+  -e CADDY_PROXY_HOST=HOSTNAME \
   -p 80:80 \
   -p 443:443 \
   -p 443:443/udp \
-  -v /data/caddy-proxy/etc:/etc/caddy:ro \
+  -v /git/caddy:/etc/caddy:ro \
   -v /data/caddy-proxy/data:/data \
   -v /data/caddy-proxy/config:/config \
   caddy:2-alpine
@@ -111,8 +114,8 @@ commands above.
 2. Check the config before the switch:
 
 ```bash
-docker run --rm -e CADDY_PROXY_HOST=hostOne \
-  -v /data/caddy-proxy/etc:/etc/caddy:ro caddy:2-alpine \
+docker run --rm -e CADDY_PROXY_HOST=HOSTNAME \
+  -v /git/caddy:/etc/caddy:ro caddy:2-alpine \
   caddy validate --config /etc/caddy/Caddyfile
 ```
 
@@ -127,8 +130,8 @@ reachable from the internet. With many sites, mind the Let's Encrypt
 ### Site folders
 
     sites/common/ – loaded on every host
-    sites/hostOne/com-example.caddy – one file per domain, loaded only
-      where CADDY_PROXY_HOST=hostOne
+    sites/HOSTNAME/com-example.caddy – one file per domain, loaded only
+      where CADDY_PROXY_HOST=HOSTNAME
 
 -   The whole `sites` folder can be synced to every host; each loads only
     `common` and its own folder.
