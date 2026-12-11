@@ -6,11 +6,17 @@ services:
       - ${VOL_PATH:-/data}/invokeai:/invokeai
     environment:
       - INVOKEAI_ROOT=/invokeai
-      - INVOKEAI_PORT=${INVOKEAI_PORT:-9090}
     ports:
       - ${INVOKEAI_PORT:-9090}:9090
     networks:
       - proxy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 
 networks:
   proxy:
