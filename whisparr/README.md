@@ -32,7 +32,7 @@ Open http://localhost:6969 in your browser and complete the initial setup wizard
 
 Once the wizard finishes, you'll see an empty library. To populate it:
 
-- Go to **Settings → Media Management** and add a **Root Folder** `/media/adult` — Stash sees this same folder at `/adult`
+- Go to **Settings → Media Management** and add a **Root Folder** `/media/adult` — Stash sees this same folder at `/data`
 - Click **Add Movie** and search by title — Whisparr fetches metadata and available releases
 - Optionally connect a **List** to auto-import from your watchlists
 
@@ -85,7 +85,7 @@ docker run -d \
 
 ## Additional Notes / Gotchas
 
-- **Works with Stash, not Jellyfin.** Whisparr's library is `/data/media/adult` on the host. The Stash stack mounts that same folder at `/adult` (`STASH_ADULT_PATH`), so in Stash add **`/adult`** as a library path (Settings → Library). Jellyfin doesn't mount it.
+- **Works with Stash, not Jellyfin.** Whisparr's library is `/data/media/adult` on the host. The Stash stack mounts that same folder at `/data` (`STASH_CONTENT_PATH`), so in Stash add **`/data`** as a library path (Settings → Library). Jellyfin doesn't mount it.
 - **One shared media folder.** qBittorrent and Whisparr both mount `/data/media` at `/media`, so download paths match (no Remote Path Mapping) and imports can use hardlinks. Enable **Settings → Media Management → Use Hardlinks instead of Copy**.
 - **Rescan after import.** Turn on a scheduled library scan in Stash (or scan manually) so new imports show up.
 - In the qBittorrent download client settings, set **Category** to `prowlarr`.

@@ -1,0 +1,42 @@
+# Matomo Web Analytics
+
+services:
+  matomo:
+    image: ${MATOMO_IMAGE:-matomo:latest}
+    restart: ${MATOMO_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/matomo/html:/var/www/html
+    environment:
+      - MATOMO_DATABASE_HOST=matomo-db
+      - MATOMO_DATABASE_DBNAME=matomo
+      - MATOMO_DATABASE_USERNAME=matomo
+      - MATOMO_DATABASE_PASSWORD=${MATOMO_DB_PASSWORD:-ChangeThisPassword}
+      - MATOMO_DATABASE_TABLES_PREFIX=matomo_
+    ports:
+      - "${MATOMO_PORT:-8080}:80"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - matomo-db
+
+  matomo-db:
+    image: ${MATOMO_DB_IMAGE:-mariadb:11.8}
+    restart: ${MATOMO_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/matomo/db:/var/lib/mysql
+    environment:
+      - MARIADB_AUTO_UPGRADE=1
+      - MARIADB_DATABASE=matomo
+      - MARIADB_USER=matomo
+      - MARIADB_PASSWORD=${MATOMO_DB_PASSWORD:-ChangeThisPassword}
+      - MARIADB_ROOT_PASSWORD=${MATOMO_DB_ROOT_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+    command: --max-allowed-packet=64MB
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge

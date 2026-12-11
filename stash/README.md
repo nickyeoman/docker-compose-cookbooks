@@ -1,126 +1,84 @@
-# Stash App Docker Compose Configuration
+# Stash
 
 ## Overview
 
-This Docker Compose configuration sets up the Stash application using Docker containers.
-
-- Stash App: [Stash on Docker Hub](https://hub.docker.com/r/stashapp/stash)
-- Compose Example: [Stash GitHub Repository](https://github.com/stashapp/stash/blob/develop/docker/production/docker-compose.yml)
-- Documentation: https://docs.stashapp.cc/
-- ProxyPort: 9999
+Stash is a self-hosted organizer for an adult video and image library. It scans your files, pulls metadata and streams them in the browser. In this setup Whisparr fills the library and Stash reads the same folder.
 
 ## Project Details
 
--   **Container Image:** [stashapp/stash:latest](https://hub.docker.com/r/stashapp/stash)
--   **Reverse Proxy Port:** `9999`
+- **Project Repository:** [stashapp/stash](https://github.com/stashapp/stash)
+- **Container Image:** [stashapp/stash](https://hub.docker.com/r/stashapp/stash)
+- **Compose Example:** [Upstream docker-compose.yml](https://github.com/stashapp/stash/blob/develop/docker/production/docker-compose.yml)
+- **Documentation:** [docs.stashapp.cc](https://docs.stashapp.cc/)
+- **Reverse Proxy Port:** `9999`
 
 ## Getting Started
 
-1. Start the container: `docker compose up -d`
-2. Open http://localhost:9999 in your browser
-3. Follow the initial setup wizard to configure the application
+1. If `/data/media/adult` doesn't exist yet, create it as described in the [Whisparr README](../whisparr/README.md), so it has the right owner
+2. Start the container: `docker compose up -d`
+3. Open http://localhost:9999 and follow the setup wizard. Use `/data` as the library path
+4. **Set a username and password** under **Settings → Security**. Stash has no login until you do, so do this before adding the proxy host
 
 ## Environment Variable Notes
 
-    STASH_CONTENT_PATH – default: /data/stash
-    STASHAPP_CACHE – default: /cache/
-    STASHAPP_DOMAIN – default: stash.yourdomain.ca
-    STASHAPP_PORT – default: 9999
+| Variable | Description |
+|---|---|
+| `VOL_PATH` | Base path for Stash's own data (default: `/data`) |
+| `STASH_CONTENT_PATH` | Library folder on the host, mounted at `/data` in the container (default: `/data/media/adult`, same as Whisparr's root folder) |
+| `STASHAPP_IMAGE` | Container image (default: `stashapp/stash:latest`) |
+| `STASHAPP_RESTART` | Restart policy (default: `unless-stopped`) |
+| `STASHAPP_PORT` | Published port for the web UI (default: `9999`). Not used by `compose-dlna.yaml` |
 
 ## Volume Notes
 
-    /generated – host path /data/stash/generated
-    /metadata – host path /data/stash/metadata
-    /root/.stash – host path /data/stash/root
-    /data – host path /data/stash
-    /adult – host path /data/media/adult (Whisparr's root folder)
+| Volume | Purpose |
+|---|---|
+| `${VOL_PATH:-/data}/stash/root` → `/root/.stash` | Config and SQLite database. **Back this up**, and keep it on a local disk (not NFS/SMB) |
+| `${VOL_PATH:-/data}/stash/metadata` → `/metadata` | Metadata exports |
+| `${VOL_PATH:-/data}/stash/generated` → `/generated` | Previews, sprites and thumbnails. Can get large, but can be regenerated |
+| `${VOL_PATH:-/data}/stash/cache` → `/cache` | Temporary cache, safe to delete |
+| `${STASH_CONTENT_PATH:-/data/media/adult}` → `/data` | Your library |
 
 ## Network Notes
 
-Requires proxy network
+Requires an external `proxy` network. Create it once with:
+
+```bash
+docker network create proxy
+```
+
+`compose-dlna.yaml` uses host networking instead, because DLNA discovery relies on multicast. Point the reverse proxy at the host's IP on port `9999`.
 
 ## Docker Run
 
 ```bash
 docker run -d \
-  --name stash \
+  --name=stash \
+  -e STASH_CACHE=/cache/ \
+  -e STASH_GENERATED=/generated/ \
+  -e STASH_METADATA=/metadata/ \
+  -e STASH_STASH=/data/ \
   -p 9999:9999 \
+  -v /data/stash/cache:/cache \
   -v /data/stash/generated:/generated \
   -v /data/stash/metadata:/metadata \
   -v /data/stash/root:/root/.stash \
-  -v /data/stash:/data \
+  -v /data/media/adult:/data \
+  --network proxy \
+  --restart unless-stopped \
   stashapp/stash:latest
 ```
 
-See compose.yaml for the full set of environment variables.
-
 ## Additional Notes / Gotchas
 
-Point STASH_CONTENT_PATH at your library; first-run wizard configures the library paths.
-
-If you use Whisparr, also add `/adult` as a library path. It's the same folder Whisparr imports into (`/data/media/adult` on the host), so turn on a scheduled scan to pick up new files.
+- **Don't put the library in `/data/stash`.** Stash keeps its own files there and would scan its previews as content.
+- **Whisparr imports:** schedule a library scan (or scan manually) so new files show up.
 
 ## Dockhand Stack, Deploy from Git
 
-Cookbooks Repository
-stackname: stash
-Compose file path: stash/compose.yaml
-Additional env file (optional): stash/sample.env
+- **Cookbooks Repository**
+- **stackname:** stash
+- **Compose file path:** stash/compose.yaml
+- **Additional env file (optional):** stash/sample.env
 
-Then "Load" stash/sample.env into the Environmental variables in dockhand
-
-Create the Stack
-
-## Setup
-
-### Data directories
-
-By default the compose file creates volumes locally in the project:
-
-```bash
-mkdir -p data/video data/cache data/metadata data/generated data/root/.stash
-touch data/root/.stash/config.yml
-```
-
-Usually I .gitignore the data directory and use a backup solution.
-
-## Configuration Details
-
-### Environment Variables
-
-#### STASH_IMAGE
-
-Docker image tag for Stash app.
-Alternative image found here: https://hotio.dev/containers/stash/
-
-#### STASH_DOMAIN_NAME
-
-Domain name for the Stash app.
-
-#### MAX_SIZE
-
-Maximum size for log files.
-
-#### Other
-
-STASH_STASH, STASH_GENERATED, STASH_METADATA, STASH_CACHE: Paths for Stash data directories.
-
-### Volumes
-
-/etc/localtime:/etc/localtime:ro: Mounts host system's timezone information.
-./data/video:/data: Maps local ./data/video directory to Stash /data directory.
-./data/metadata:/metadata: Maps local ./data/metadata directory to Stash /metadata directory.
-./data/cache:/cache: Maps local ./data/cache directory to Stash /cache directory.
-./data/generated:/generated: Maps local ./data/generated directory to Stash /generated directory.
-./data/root:/root: Maps local ./data/root directory to Stash /root directory.
-
-### Networking
-
-In your project file, you can change the network mode to host:
-```yaml
-services:
-  stash:
-    ports:
-      - "8000:9999"
-    network_mode: "host"
-```
+Load `stash/sample.env` into the Environment variables in Dockhand, then create the Stack.

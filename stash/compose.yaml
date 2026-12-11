@@ -3,13 +3,13 @@ services:
     image: ${STASHAPP_IMAGE:-stashapp/stash:latest}
     restart: ${STASHAPP_RESTART:-unless-stopped}
     volumes:
+      - ${VOL_PATH:-/data}/stash/cache:/cache
       - ${VOL_PATH:-/data}/stash/generated:/generated
       - ${VOL_PATH:-/data}/stash/metadata:/metadata
       - ${VOL_PATH:-/data}/stash/root:/root/.stash
-      - ${STASH_CONTENT_PATH:-/data/stash}:/data
+      - ${STASH_CONTENT_PATH:-/data/media/adult}:/data
     environment:
-      - STASH_CACHE=${STASHAPP_CACHE:-/cache/}
-      - STASH_DOMAIN_NAME=${STASHAPP_DOMAIN:-stash.yourdomain.ca}
+      - STASH_CACHE=/cache/
       - STASH_GENERATED=/generated/
       - STASH_METADATA=/metadata/
       - STASH_STASH=/data/
