@@ -24,7 +24,7 @@ Track uptime.
 ## Volume Notes
 
 There are two mounts
-CONFIG_FILE - Where the yaml config file lives.  Likely stored to a repo somewhere.
+CONFIG_PATH - Directory of yaml config files (all *.yaml merged, e.g. 00-core.yaml, com-example.yaml).  Likely a repo.
 VOL_DATA - Which is the persistent data.
 
 Note the db must be set in the config file for persistent to happen.
