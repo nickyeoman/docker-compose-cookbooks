@@ -1,0 +1,65 @@
+# Jellydash - Jellyfin monitoring dashboard
+
+services:
+  jellydash:
+    image: ${JELLYDASH_IMAGE:-ghcr.io/themartz90/jellydash:latest}
+    restart: ${JELLYDASH_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/jellydash/cache:/var/www/html/cache
+      - ${VOL_PATH:-/data}/jellydash/runtime-cache:/var/www/html/var/cache
+      - ${VOL_PATH:-/data}/jellydash/logs:/var/www/html/var/log
+      - ${VOL_PATH:-/data}/jellydash/sessions:/var/www/html/var/sessions
+      - ${VOL_PATH:-/data}/jellydash/uploads:/var/www/html/public/uploads
+    environment:
+      - APP_ENV=production
+      - APP_TIMEZONE=${TZ:-America/Vancouver}
+      - APP_URL=${JELLYDASH_URL:-}
+      - TRUSTED_PROXIES=${JELLYDASH_TRUSTED_PROXIES:-}
+      - FORCE_HTTPS=${JELLYDASH_FORCE_HTTPS:-false}
+      - DB_HOST=jellydash-db
+      - DB_PORT=3306
+      - DB_DRIVER=mysqli
+      - DB_NAME=jellydash
+      - DB_USER=jellydash
+      - DB_PASS=${JELLYDASH_DB_PASSWORD:-ChangeThisPassword}
+      - JELLYFIN_URL=${JELLYFIN_URL:-}
+      - JELLYFIN_LINK_URL=${JELLYFIN_LINK_URL:-}
+      - JELLYFIN_API_TOKEN=${JELLYFIN_API_TOKEN:-}
+      - JELLYSEER_URL=${JELLYSEER_URL:-}
+      - JELLYSEER_API_TOKEN=${JELLYSEER_API_TOKEN:-}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
+      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@example.com}
+      - NTFY_URL=${NTFY_URL:-}
+      - NTFY_TOPIC=${NTFY_TOPIC:-}
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+      - AUTH_ENABLED=${AUTH_ENABLED:-true}
+      - AUTH_ADMIN_USER=${AUTH_ADMIN_USER:-admin}
+      - AUTH_ADMIN_PASSWORD=${AUTH_ADMIN_PASSWORD:-ChangeThisPassword}
+    ports:
+      - "${JELLYDASH_PORT:-8080}:80"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - jellydash-db
+
+  jellydash-db:
+    image: ${JELLYDASH_DB_IMAGE:-mariadb:11}
+    restart: ${JELLYDASH_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/jellydash/db:/var/lib/mysql
+    environment:
+      - MARIADB_AUTO_UPGRADE=1
+      - MARIADB_DATABASE=jellydash
+      - MARIADB_USER=jellydash
+      - MARIADB_PASSWORD=${JELLYDASH_DB_PASSWORD:-ChangeThisPassword}
+      - MARIADB_ROOT_PASSWORD=${JELLYDASH_DB_ROOT_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
