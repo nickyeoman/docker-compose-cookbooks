@@ -1,0 +1,71 @@
+# opendesk
+
+## Overview
+
+opendesk is an open-source AI helpdesk: a shared inbox for email and live chat, with an AI assistant (Ollie) that drafts replies. This stack runs the app, the realtime gateway and Postgres (pgvector) behind Nginx Proxy Manager instead of the bundled Caddy.
+
+## Project Details
+
+- **Project Repository:** [useopendesk/opendesk](https://github.com/useopendesk/opendesk)
+- **Container Image:** [ghcr.io/useopendesk/opendesk](https://github.com/useopendesk/opendesk/pkgs/container/opendesk), [ghcr.io/useopendesk/realtime](https://github.com/useopendesk/opendesk/pkgs/container/realtime)
+- **Compose Example:** [docker-compose.yml](https://github.com/useopendesk/opendesk/releases/latest/download/docker-compose.yml), [compose.external-proxy.yml](https://github.com/useopendesk/opendesk/releases/latest/download/compose.external-proxy.yml)
+- **Documentation:** [docs.opendesk.sh](https://docs.opendesk.sh/self-hosting/)
+- **Reverse Proxy Port:** `8080` (app), `4000` (`/socket` → realtime)
+
+## Getting Started
+
+1. Generate each secret with `openssl rand -hex 32` and set `AUTH_SECRET`, `CREDENTIALS_KEY`, `SECRET_KEY_BASE`, `NATS_TOKEN`, `INBOUND_SECRET` and `OPENDESK_DB_PASSWORD`.
+2. Set `OPENDESK_DOMAIN`, `OPENDESK_URL` and `OPENDESK_GATEWAY_URL` to your public domain.
+3. In NPM, create a proxy host for the domain → `opendesk:8080` with **Websockets Support** on, and add a custom location `/socket` → `opendesk-realtime:4000`.
+4. Start the stack: `docker compose up -d`
+5. Open `OPENDESK_URL` and sign up. The first account becomes the workspace owner; then set `SIGNUP_ENABLED=false`.
+
+## Environment Variable Notes
+
+    OPENDESK_URL – public https URL; used for API/APP/CORS/realtime origin checks
+    OPENDESK_GATEWAY_URL – public websocket URL, OPENDESK_URL with wss:// and /socket
+    OPENDESK_DOMAIN – bare hostname (realtime PHX_HOST)
+    TRUSTED_PROXY_HOPS – proxies in front that append X-Forwarded-For (1 for NPM, 2 with Cloudflare too)
+    CREDENTIALS_KEY – 32 bytes hex; encrypts stored mailbox credentials. Losing it makes them unreadable
+    AUTH_SECRET / SECRET_KEY_BASE / NATS_TOKEN / INBOUND_SECRET – random secrets, shared between app and realtime where used
+    MAIL_DRIVER – log (default, mail printed to logs), smtp or ses
+    AI_PROVIDER / ANTHROPIC_API_KEY / OPENAI_API_KEY / AI_MODEL – optional AI; no key turns it off
+
+Many more options (Google/Microsoft/GitHub sign-in, S3 storage, integrations) are in the [configuration reference](https://docs.opendesk.sh/self-hosting/configuration/); add them to `environment` as needed.
+
+## Volume Notes
+
+    /data/opendesk/data – attachments, raw email and embedded NATS data (back this up)
+    /data/opendesk/db – Postgres data (back this up)
+
+Also back up your env (it holds the only copy of `CREDENTIALS_KEY`).
+
+## Network Notes
+
+Requires proxy network. `opendesk` and `opendesk-realtime` join `proxy` and `internal`; Postgres joins `internal` only. The realtime gateway reaches the app's embedded NATS at `opendesk:4222` on `internal`.
+
+## Docker Run
+
+opendesk needs three containers (app, realtime, Postgres), so use `compose.yaml`. Upstream's installer is the alternative to this stack:
+
+```bash
+curl -fsSL https://opendesk.sh/install.sh | sh -s -- --domain desk.example.com --proxy external
+```
+
+## Additional Notes / Gotchas
+
+- **Secrets must be real.** `ChangeThisPassword` is only a placeholder; production refuses dev secrets and `CREDENTIALS_KEY` must be 64 hex chars.
+- **Set the DB password before the first start.** Postgres creates the user only on first init.
+- **Two routes on one domain.** `/socket` must go to realtime (websockets), everything else to the app.
+- **Bind mount permissions.** Upstream uses named volumes; if the app can't write to `/data/opendesk/data`, `chown` it to the container's user (check with `docker compose exec opendesk id`).
+- Upstream's hardening (`read_only`, `cap_drop`, `no-new-privileges`) and optional profiles (S3/RustFS, inbound SMTP on port 25, Ollama) are left out; see the upstream compose file.
+- Pin `OPENDESK_VERSION` to a release tag rather than `latest` for predictable upgrades.
+
+## Dockhand Stack, Deploy from Git
+
+- **Cookbooks Repository**
+- **stackname:** opendesk
+- **Compose file path:** opendesk/compose.yaml
+- **Additional env file (optional):** opendesk/sample.env
+
+Load `opendesk/sample.env` into the Environment variables in Dockhand, then create the Stack.

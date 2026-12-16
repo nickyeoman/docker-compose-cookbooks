@@ -1,0 +1,97 @@
+# opendesk - open-source AI helpdesk (shared inbox + live chat)
+# Upstream bundle trimmed for Nginx Proxy Manager: no Caddy, no optional profiles.
+
+services:
+  opendesk:
+    image: ${OPENDESK_IMAGE:-ghcr.io/useopendesk/opendesk}:${OPENDESK_VERSION:-latest}
+    restart: ${OPENDESK_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/opendesk/data:/data
+    environment:
+      - OPENDESK_ENV=production
+      - OPENDESK_ROLE=all
+      - SERVE_WEB=true
+      - HTTP_ADDR=:8080
+      - DATA_DIR=/data
+      - API_URL=${OPENDESK_URL:-https://localhost}
+      - APP_URL=${OPENDESK_URL:-https://localhost}
+      - SITE_URL=${OPENDESK_URL:-https://localhost}
+      - CORS_ORIGINS=${OPENDESK_URL:-https://localhost}
+      - GATEWAY_URL=${OPENDESK_GATEWAY_URL:-wss://localhost/socket}
+      - TRUST_PROXY=false
+      - TRUSTED_PROXY_HOPS=${TRUSTED_PROXY_HOPS:-1}
+      - SIGNUP_ENABLED=${SIGNUP_ENABLED:-true}
+      - UPDATE_CHECK=${UPDATE_CHECK:-true}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - DATABASE_URL=postgres://opendesk:${OPENDESK_DB_PASSWORD:-ChangeThisPassword}@opendesk-db:5432/opendesk?sslmode=disable
+      - AUTH_SECRET=${AUTH_SECRET:-ChangeThisPassword}
+      - CREDENTIALS_KEY=${CREDENTIALS_KEY:-ChangeThisPassword}
+      - NATS_LISTEN=0.0.0.0:4222
+      - NATS_TOKEN=${NATS_TOKEN:-ChangeThisPassword}
+      - STORAGE_DRIVER=local
+      - MAIL_DRIVER=${MAIL_DRIVER:-log}
+      - MAIL_FROM=${MAIL_FROM:-opendesk <notifications@localhost>}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_TLS=${SMTP_TLS:-starttls}
+      - INBOUND_DOMAIN=${INBOUND_DOMAIN:-in.localhost}
+      - INBOUND_SECRET=${INBOUND_SECRET:-ChangeThisPassword}
+      - OIDC_ISSUER=${OIDC_ISSUER:-}
+      - OIDC_CLIENT_ID=${OIDC_CLIENT_ID:-}
+      - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET:-}
+      - OIDC_NAME=${OIDC_NAME:-SSO}
+      - AI_PROVIDER=${AI_PROVIDER:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - AI_MODEL=${AI_MODEL:-}
+      - AI_FAST_MODEL=${AI_FAST_MODEL:-}
+    ports:
+      - "${OPENDESK_PORT:-8080}:8080"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - opendesk-db
+
+  opendesk-realtime:
+    image: ${OPENDESK_REALTIME_IMAGE:-ghcr.io/useopendesk/realtime}:${OPENDESK_VERSION:-latest}
+    restart: ${OPENDESK_RESTART:-unless-stopped}
+    environment:
+      - PORT=4000
+      - PHX_HOST=${OPENDESK_DOMAIN:-localhost}
+      - AUTH_SECRET=${AUTH_SECRET:-ChangeThisPassword}
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE:-ChangeThisPassword}
+      - NATS_URL=nats://opendesk:4222
+      - NATS_TOKEN=${NATS_TOKEN:-ChangeThisPassword}
+      - CHECK_ORIGINS=${OPENDESK_URL:-https://localhost}
+      - TRUSTED_PROXY_HOPS=${TRUSTED_PROXY_HOPS:-1}
+    ports:
+      - "${OPENDESK_REALTIME_PORT:-4000}:4000"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - opendesk
+
+  opendesk-db:
+    image: ${OPENDESK_DB_IMAGE:-pgvector/pgvector:pg17}
+    restart: ${OPENDESK_RESTART:-unless-stopped}
+    shm_size: 256mb
+    volumes:
+      - ${VOL_PATH:-/data}/opendesk/db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=opendesk
+      - POSTGRES_DB=opendesk
+      - POSTGRES_PASSWORD=${OPENDESK_DB_PASSWORD:-ChangeThisPassword}
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
