@@ -1,5 +1,8 @@
+# Pick ONE backend: set its *_REPLICAS var to 1 and the others to 0 (see sample.env).
+# A service at 0 replicas creates no container. webui always starts.
+
 services:
-  ollama:
+  ollama-cpu:
     image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
     restart: ${OLLAMA_RESTART:-unless-stopped}
     volumes:
@@ -9,8 +12,61 @@ services:
     ports:
       - "${OLLAMA_PORT:-11434}:11434"
     networks:
+      proxy:
+      internal:
+        aliases: [ollama]
+    deploy:
+      replicas: ${OLLAMA_CPU_REPLICAS:-1}
+
+  ollama-gpu:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: ${OLLAMA_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/ollama:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=${OLLAMA_KEEP_ALIVE:-5m}
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    networks:
+      proxy:
+      internal:
+        aliases: [ollama]
+    deploy:
+      replicas: ${OLLAMA_GPU_REPLICAS:-0}
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  llamacpp:
+    image: ${LLAMACPP_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda}
+    restart: ${LLAMACPP_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/llamacpp:/models
+    environment:
+      # Newer builds use the HF hub cache layout; set both so every version lands in /models
+      - LLAMA_CACHE=/models
+      - HF_HUB_CACHE=/models
+      - LLAMA_ARG_HF_REPO=${LLAMACPP_MODEL:-bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M}
+      - LLAMA_ARG_CTX_SIZE=${LLAMACPP_CTX_SIZE:-8192}
+      - LLAMA_ARG_N_GPU_LAYERS=999
+      - LLAMA_ARG_HOST=0.0.0.0
+      - LLAMA_ARG_PORT=8080
+    ports:
+      - "${LLAMACPP_PORT:-8081}:8080"
+    networks:
       - proxy
       - internal
+    deploy:
+      replicas: ${LLAMACPP_REPLICAS:-0}
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 
   webui:
     image: ${WEBUI_IMAGE:-ghcr.io/open-webui/open-webui:main}
@@ -21,14 +77,15 @@ services:
     environment:
       - WEBUI_URL=${WEBUI_URL:-http://localhost:8080}
       - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:?must_be_set}
+      # Both backends are always configured; whichever profile isn't running shows as unreachable
       - OLLAMA_BASE_URL=http://ollama:11434
+      - OPENAI_API_BASE_URL=http://llamacpp:8080/v1
+      - OPENAI_API_KEY=none
     ports:
       - "${WEBUI_PORT:-8080}:8080"
     networks:
       - proxy
       - internal
-    depends_on:
-      - ollama
 
 networks:
   proxy:
