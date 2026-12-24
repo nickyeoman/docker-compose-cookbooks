@@ -1,0 +1,27 @@
+# Pocket ID - passkey-only OpenID Connect provider
+
+services:
+  pocket-id:
+    image: ${POCKET_ID_IMAGE:-ghcr.io/pocket-id/pocket-id:v3}
+    restart: ${POCKET_ID_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/pocket-id:/app/data
+      - ${VOL_CACHE:-/var/cache}/pocket-id:/app/cache
+    environment:
+      - APP_URL=${POCKET_ID_URL:-https://id.example.com}
+      - ENCRYPTION_KEY=${POCKET_ID_ENCRYPTION_KEY:-ChangeThisPassword}
+      - TRUST_PROXY=${POCKET_ID_TRUST_PROXY:-false}
+      - MAXMIND_LICENSE_KEY=${MAXMIND_LICENSE_KEY:-}
+      - ANALYTICS_DISABLED=${POCKET_ID_ANALYTICS_DISABLED:-true}
+      - LOG_LEVEL=${POCKET_ID_LOG_LEVEL:-info}
+    ports:
+      - "${POCKET_ID_PORT:-1411}:1411"
+    networks:
+      - proxy
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  proxy:
+    external: true
