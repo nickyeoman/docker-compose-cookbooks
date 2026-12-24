@@ -92,6 +92,12 @@ docker run -d \
 - **One shared media folder.** qBittorrent, Sonarr, Radarr, Lidarr and Jellyfin all use `/data/media` on the host, mounted at `/media`, so a download has the same path in every container: no Remote Path Mapping needed, and imports can use hardlinks. Enable **Settings → Media Management → Use Hardlinks instead of Copy**.
 - **Layout:** `/data/media/downloads/prowlarr` (qBittorrent category `prowlarr`), `/data/media/music` (Lidarr root, Jellyfin's `/music` library).
 - In the qBittorrent download client settings, set **Category** to `prowlarr`.
+- **Older missing items aren't searched on their own.** Lidarr mostly waits for new uploads after the first search. Use **Wanted → Missing** to search the backlog. Do it in batches, because each search uses up indexer queries.
+- **A whole album ripped as one FLAC/APE file can't be imported.** Remove it with **Blocklist** ticked and search again, or split it first.
+- **Thin search results?** An indexer that has reached its **Query Limit** in Prowlarr is skipped without a warning. Check Prowlarr's **History** first.
+- **Copy files into `/data/media` without changing ownership.** Plain `rsync -a` run as root can carry root ownership over and break imports. Use `rsync -rtv --no-owner --no-group SOURCE/ /data/media/` as user `1000`.
+- **Notifications:** ntfy is built in under **Settings → Connect**. Useful events are grab, import/upgrade, health issue, manual interaction required and application update.
+- **API access:** send the key from **Settings → General** in an `X-Api-Key` header, and never commit it: `curl -s -H "X-Api-Key: YOUR_API_KEY" http://localhost:8686/api/v1/health`
 
 ### Tubifarry plugin (download from YouTube)
 

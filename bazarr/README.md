@@ -80,7 +80,10 @@ docker run -d \
 
 ## Additional Notes / Gotchas
 
-Nothing specific to this stack so far.
+- **Set a default language profile** (**Settings → Languages**) for both series and movies. Items without a profile get no subtitles. Existing items need it assigned with the mass editor.
+- **Copy files into `/data/media` without changing ownership.** Plain `rsync -a` run as root can carry root ownership over and break imports. Use `rsync -rtv --no-owner --no-group SOURCE/ /data/media/` as user `1000`.
+- **Notifications:** Bazarr uses an Apprise URL for ntfy: `ntfys://:TOKEN@ntfy.example.com/TOPIC`
+- **API access:** the API is under `/api`, with the key from **Settings → General** in an `X-API-KEY` header. Writes are form-encoded, not JSON. Never commit the key.
 
 ## Dockhand Stack, Deploy from Git
 

@@ -1,0 +1,114 @@
+# arrStack - Bazarr, Jellyseerr, Lidarr, Prowlarr (with FlareSolverr), Radarr and Sonarr in one stack
+# Services mirror the individual stacks; keep them in sync when editing
+
+services:
+  bazarr:
+    image: ${BAZARR_IMAGE:-ghcr.io/hotio/bazarr:release}
+    restart: ${BAZARR_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/bazarr/config:/config
+      - ${BAZARR_MEDIA:-/data}/media:/media
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ:-America/Vancouver}
+    ports:
+      - "${BAZARR_PORT:-6767}:6767"
+    networks:
+      - proxy
+
+  jellyseerr:
+    image: ${JELLYSEERR_IMAGE:-ghcr.io/seerr-team/seerr:latest}
+    restart: ${JELLYSEERR_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/jellyseerr/config:/app/config
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ:-America/Vancouver}
+    ports:
+      - "${JELLYSEERR_PORT:-5055}:5055"
+    networks:
+      - proxy
+
+  lidarr:
+    image: ${LIDARR_IMAGE:-ghcr.io/hotio/lidarr:release}
+    restart: ${LIDARR_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/lidarr/config:/config
+      - ${LIDARR_MEDIA:-/data}/media:/media
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ:-America/Vancouver}
+    ports:
+      - "${LIDARR_PORT:-8686}:8686"
+    networks:
+      - proxy
+
+  prowlarr:
+    image: ${PROWLARR_IMAGE:-ghcr.io/hotio/prowlarr:release}
+    restart: ${PROWLARR_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/prowlarr/config:/config
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+    ports:
+      - "${PROWLARR_PORT:-9696}:9696"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - flaresolverr
+
+  flaresolverr:
+    image: ${FLARESOLVERR_IMAGE:-ghcr.io/flaresolverr/flaresolverr:latest}
+    restart: ${FLARESOLVERR_RESTART:-unless-stopped}
+    environment:
+      - LOG_LEVEL=${FLARESOLVERR_LOG_LEVEL:-info}
+      - TZ=${TZ:-America/Vancouver}
+    networks:
+      - internal
+
+  radarr:
+    image: ${RADARR_IMAGE:-ghcr.io/hotio/radarr:release}
+    restart: ${RADARR_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/radarr/config:/config
+      - ${RADARR_MEDIA:-/data}/media:/media
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ:-America/Vancouver}
+    ports:
+      - "${RADARR_PORT:-7878}:7878"
+    networks:
+      - proxy
+
+  sonarr:
+    image: ${SONARR_IMAGE:-ghcr.io/hotio/sonarr:release}
+    restart: ${SONARR_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/sonarr/config:/config
+      - ${SONARR_MEDIA:-/data}/media:/media
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=${TZ:-America/Vancouver}
+    ports:
+      - "${SONARR_PORT:-8989}:8989"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge

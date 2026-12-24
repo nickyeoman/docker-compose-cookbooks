@@ -118,6 +118,13 @@ docker run -d \
 - **One shared media folder.** qBittorrent, Sonarr, Radarr and Jellyfin all use `/data/media` on the host. qBittorrent, Sonarr and Radarr mount it at `/media`, so a download has the same path in every container: no Remote Path Mapping needed, and imports can use hardlinks (instant, no extra disk space). Enable **Settings → Media Management → Use Hardlinks instead of Copy**.
 - **Layout:** `/data/media/downloads/prowlarr` (qBittorrent category `prowlarr`), `/data/media/shows` (Sonarr), `/data/media/movies` (Radarr). The `shows`/`movies` names match the Jellyfin stack's library mounts.
 - In the qBittorrent download client settings, set **Category** to `prowlarr`.
+- **Older missing items aren't searched on their own.** Radarr mostly waits for new uploads after the first search. Use **Wanted → Missing** to search the backlog. Do it in batches, because each search uses up indexer queries.
+- **Requested movies may just be waiting.** If a movie's **Minimum Availability** is `Released`, Radarr doesn't search for it until then.
+- **Thin search results?** An indexer that has reached its **Query Limit** in Prowlarr is skipped without a warning. Check Prowlarr's **History** first.
+- **Copy files into `/data/media` without changing ownership.** Plain `rsync -a` run as root can carry root ownership over and break imports. Use `rsync -rtv --no-owner --no-group SOURCE/ /data/media/` as user `1000`.
+- **Unmonitor before re-encoding.** If you compress a file yourself, unmonitor it in Radarr first, or an upgrade may overwrite it.
+- **Notifications:** ntfy is built in under **Settings → Connect**. Useful events are grab, import/upgrade, health issue, manual interaction required and application update.
+- **API access:** send the key from **Settings → General** in an `X-Api-Key` header, and never commit it: `curl -s -H "X-Api-Key: YOUR_API_KEY" http://localhost:7878/api/v3/health`
 
 ## Dockhand Stack, Deploy from Git
 

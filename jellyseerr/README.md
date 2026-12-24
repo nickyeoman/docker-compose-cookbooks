@@ -7,7 +7,7 @@ Jellyseerr is a free and open-source request management system for your Jellyfin
 ## Project Details
 
 - **Project Repository:** [https://docs.jellyseerr.dev/](https://docs.jellyseerr.dev/)
-- **Container Image:** [ghcr.io/hotio/jellyseerr](https://hotio.dev/containers/jellyseerr/)
+- **Container Image:** [ghcr.io/seerr-team/seerr](https://github.com/seerr-team/seerr/pkgs/container/seerr)
 - **Reverse Proxy Port:** `5055`
 
 ## Getting Started
@@ -36,7 +36,7 @@ User submits a request → approved (auto or manual) → Jellyseerr sends it to 
 
 | Variable | Description |
 |---|---|
-| `JELLYSEERR_IMAGE` | Container image (default: `ghcr.io/hotio/jellyseerr:release`) |
+| `JELLYSEERR_IMAGE` | Container image (default: `ghcr.io/seerr-team/seerr:latest`) |
 | `JELLYSEERR_RESTART` | Restart policy (default: `unless-stopped`) |
 | `JELLYSEERR_PORT` | Published port for the web UI (default: `5055`) |
 | `TZ` | Container timezone (default: `America/Vancouver`) |
@@ -66,17 +66,20 @@ docker run -d \
   -e UMASK=002 \
   -e TZ=America/Vancouver \
   -p 5055:5055 \
-  -v ${VOL_PATH:-/data}/jellyseerr/config:/config \
+  -v ${VOL_PATH:-/data}/jellyseerr/config:/app/config \
   --network proxy \
   --restart unless-stopped \
-  ghcr.io/hotio/jellyseerr:release
+  ghcr.io/seerr-team/seerr:latest
 ```
 
 ## Additional Notes / Gotchas
 
-- Jellyseerr doesn't mount any media. It only talks to Jellyfin, Sonarr and Radarr over their APIs, so it needs just `/config`.
+- Jellyseerr doesn't mount any media. It only talks to Jellyfin, Sonarr and Radarr over their APIs, so it needs just `/app/config`.
 - The root folders entered here are paths *inside the Sonarr/Radarr containers* (`/media/shows`, `/media/movies`), not host paths.
 - Use container names (`jellyfin`, `sonarr`, `radarr`), not `localhost`. Inside the container, `localhost` is Jellyseerr itself.
+- **Approved movies may just be waiting.** If the **Minimum Availability** set for Radarr is `Released`, Radarr doesn't search for a movie until then.
+- **Notifications:** ntfy is built in under **Settings → Notifications**. Useful events are request pending, approved, available and failed.
+- **API access:** the API is under `/api/v1`, with the key from **Settings → General** in an `X-Api-Key` header. The docs are at `/api-docs`. Never commit the key.
 
 ## Dockhand Stack, Deploy from Git
 

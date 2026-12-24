@@ -110,6 +110,10 @@ docker network connect prowlarr-internal prowlarr
 
 - **FlareSolverr only helps tagged indexers** — untagged indexers bypass it. Don't tag everything; it's slow (spins up a headless Chromium per request).
 - **Some challenges still fail** — Cloudflare changes often. If tests keep failing, pull the latest FlareSolverr image and set `FLARESOLVERR_LOG_LEVEL=debug` to see why.
+- **Indexer limits fail quietly.** Once an indexer reaches its **Query Limit**, searches skip it. If results look thin, check **History** and the indexer's limits first. Test searches count too.
+- **Use tags to control which app gets which indexer.** For example, tag Lidarr (under **Settings → Apps**) and your music indexers `music`. An app with tags only receives indexers that share one, so keep slow indexers away from apps that don't need them.
+- **Notifications:** ntfy is built in under **Settings → Notifications**. Useful events are health issue and application update.
+- **API access:** send the key from **Settings → General** in an `X-Api-Key` header, and never commit it: `curl -s -H "X-Api-Key: YOUR_API_KEY" http://localhost:9696/api/v1/health`
 
 ## Dockhand Stack, Deploy from Git
 
