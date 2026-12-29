@@ -29,6 +29,7 @@ opendesk is an open-source AI helpdesk: a shared inbox for email and live chat, 
     CREDENTIALS_KEY – 32 bytes hex; encrypts stored mailbox credentials. Losing it makes them unreadable
     AUTH_SECRET / SECRET_KEY_BASE / NATS_TOKEN / INBOUND_SECRET – random secrets, shared between app and realtime where used
     MAIL_DRIVER – log (default, mail printed to logs), smtp or ses
+    COLLAB_MICROSOFT_CLIENT_ID / COLLAB_MICROSOFT_CLIENT_SECRET – optional Microsoft app for connecting Hotmail/Outlook.com/Microsoft 365 mail accounts
     AI_PROVIDER / ANTHROPIC_API_KEY / OPENAI_API_KEY / AI_MODEL – optional AI; no key turns it off
 
 Many more options (Google/Microsoft/GitHub sign-in, S3 storage, integrations) are in the [configuration reference](https://docs.opendesk.sh/self-hosting/configuration/); add them to `environment` as needed.
@@ -58,6 +59,11 @@ curl -fsSL https://opendesk.sh/install.sh | sh -s -- --domain desk.example.com -
 - **Set the DB password before the first start.** Postgres creates the user only on first init.
 - **Two routes on one domain.** `/socket` must go to realtime (websockets), everything else to the app.
 - **Bind mount permissions.** Upstream uses named volumes; if the app can't write to `/data/opendesk/data`, `chown` it to the container's user (check with `docker compose exec opendesk id`).
+- **Hotmail / Outlook.com accounts.** Register an app in [Microsoft Entra](https://entra.microsoft.com) for "any organizational directory and personal Microsoft accounts", with:
+  - Web redirect URI: `https://<your-domain>/v1/collab/accounts/oauth/microsoft/callback`
+  - Microsoft Graph delegated permissions: `Mail.ReadWrite`, `Mail.Send`, `User.Read`, `MailboxSettings.ReadWrite`, `offline_access`
+
+  Put its client ID and secret value in `COLLAB_MICROSOFT_CLIENT_ID` / `COLLAB_MICROSOFT_CLIENT_SECRET`. To also connect support mailboxes with it, add the redirect URI `https://<your-domain>/v1/mailboxes/oauth/microsoft/callback`.
 - Upstream's hardening (`read_only`, `cap_drop`, `no-new-privileges`) and optional profiles (S3/RustFS, inbound SMTP on port 25, Ollama) are left out; see the upstream compose file.
 - Pin `OPENDESK_VERSION` to a release tag rather than `latest` for predictable upgrades.
 
