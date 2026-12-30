@@ -1,0 +1,22 @@
+# Stalwart - mail server, used here for receiving mail and IMAP
+
+services:
+  stalwart:
+    image: ${STALWART_IMAGE:-stalwartlabs/stalwart:v1}
+    restart: ${STALWART_RESTART:-unless-stopped}
+    init: true
+    volumes:
+      - ${VOL_PATH:-/data}/stalwart/etc:/etc/stalwart
+      - ${VOL_PATH:-/data}/stalwart/data:/var/lib/stalwart
+    environment:
+      - STALWART_PUBLIC_URL=${STALWART_PUBLIC_URL:-https://mail.example.com}
+    ports:
+      - "${STALWART_SMTP_PORT:-25}:25"
+      - "${STALWART_IMAPS_PORT:-993}:993"
+      - "${STALWART_PORT:-127.0.0.1:8094}:8080"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
