@@ -73,6 +73,7 @@ For ARM boards and WSL2, see Immich's
 -   [Multiple users with their own library, and sharing](docs/multiple-users.md)
 -   [Upgrading](docs/upgrading.md)
 -   [Storing photos on a NAS (NFS)](docs/nfs.md)
+-   [Using Claude with Immich](docs/claude-usage.md)
 
 ## Environment Variable Notes
 
