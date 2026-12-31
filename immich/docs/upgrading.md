@@ -2,6 +2,9 @@
 
 [← Back to README](../README.md)
 
+`VOL_DB` is the database's base path. If you haven't set it, it is the same as
+`VOL_PATH`.
+
 ## Routine upgrades
 
 The default `IMMICH_VERSION=v4` follows 4.x automatically: pull the images
@@ -20,7 +23,7 @@ data is not touched), so the first start needs the `-upgrade` image. Read
 the [v4 migration guide](https://immich.app/blog/v4-migration) first.
 
 1. Update the mobile apps to v3 or v4 — v2 apps can't connect to a v4 server
-2. Stop the stack and back up `${VOL_PATH}/immich/postgres`. The upgrade
+2. Stop the stack and back up `${VOL_DB}/immich/postgres`. The upgrade
    copies the database, so have free space for a second copy
 3. Set `IMMICH_VERSION=v4` and
    `IMMICH_POSTGRES_IMAGE=ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade`
@@ -29,7 +32,7 @@ the [v4 migration guide](https://immich.app/blog/v4-migration) first.
    until then, and afterwards rebuilds its search indexes
 5. Check that photos load and smart search works, then remove `-upgrade`
    from the image tag and start the stack again
-6. Delete `${VOL_PATH}/immich/postgres/14.bak` once you're happy; it is
+6. Delete `${VOL_DB}/immich/postgres/14.bak` once you're happy; it is
    the rollback copy
 
 To delay the Postgres upgrade, keep `IMMICH_POSTGRES_IMAGE` on

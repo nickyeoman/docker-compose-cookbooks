@@ -1,0 +1,86 @@
+# Immich GPU (NVIDIA) — standalone alternative to compose.yaml
+# Intel/AMD: remove both deploy blocks and uncomment the devices lines (see README)
+
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4}
+    restart: ${IMMICH_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/immich/upload:/data
+      - ${VOL_CACHE:-/var/cache}/immich/server:/cache
+      - ${VOL_PATH:-/data}/immich/import:/import
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - REDIS_HOSTNAME=immich-redis
+      - DB_HOSTNAME=immich-postgres
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD:-ChangeThisPassword}
+      - DB_USERNAME=${IMMICH_DB_USERNAME:-postgres}
+      - DB_DATABASE_NAME=${IMMICH_DB_DATABASE_NAME:-immich}
+    ports:
+      - "${IMMICH_PORT:-8000}:2283"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - immich-redis
+      - immich-postgres
+    # Video transcoding (NVENC)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu, compute, video]
+    # Intel (Quick Sync) / AMD (VAAPI)
+    # devices:
+    #   - /dev/dri:/dev/dri
+
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}${IMMICH_ML_TAG_SUFFIX:--cuda}
+    restart: ${IMMICH_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_CACHE:-/var/cache}/immich/machine-learning:/cache
+    networks:
+      - internal
+    # Smart search and face recognition (CUDA)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    # Intel (IMMICH_ML_TAG_SUFFIX=-openvino) / AMD (IMMICH_ML_TAG_SUFFIX=-rocm)
+    # devices:
+    #   - /dev/dri:/dev/dri
+    #   - /dev/kfd:/dev/kfd # AMD only
+    # group_add: # AMD only
+    #   - video
+
+  immich-redis:
+    image: ${IMMICH_REDIS_IMAGE:-docker.io/valkey/valkey:9}
+    restart: ${IMMICH_RESTART:-unless-stopped}
+    networks:
+      - internal
+
+  immich-postgres:
+    image: ${IMMICH_POSTGRES_IMAGE:-ghcr.io/immich-app/postgres:19-vectorchord1.5.0}
+    restart: ${IMMICH_RESTART:-unless-stopped}
+    shm_size: 128mb
+    volumes:
+      - ${VOL_DB:-${VOL_PATH:-/data}}/immich/postgres:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD:-ChangeThisPassword}
+      - POSTGRES_USER=${IMMICH_DB_USERNAME:-postgres}
+      - POSTGRES_DB=${IMMICH_DB_DATABASE_NAME:-immich}
+      - POSTGRES_INITDB_ARGS=--data-checksums
+      - DB_STORAGE_TYPE=${IMMICH_DB_STORAGE_TYPE:-SSD}
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge

@@ -1,15 +1,12 @@
-# Immich Photo & Video Management
+# Immich Photo & Video Management (CPU) — for GPU acceleration use compose-gpu.yaml
 
 services:
   immich-server:
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4}
     restart: ${IMMICH_RESTART:-unless-stopped}
-    # extends:
-    #   file: hwaccel.transcoding.yml
-    #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
     volumes:
       - ${VOL_PATH:-/data}/immich/upload:/data
-      - ${VOL_PATH:-/data}/immich/cache:/cache
+      - ${VOL_CACHE:-/var/cache}/immich/server:/cache
       - ${VOL_PATH:-/data}/immich/import:/import
     environment:
       - TZ=${TZ:-America/Vancouver}
@@ -28,14 +25,10 @@ services:
       - immich-postgres
 
   immich-machine-learning:
-    # For hardware acceleration, append -[armnn, cuda, rocm, openvino, rknn] to the tag via IMMICH_ML_TAG_SUFFIX
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}${IMMICH_ML_TAG_SUFFIX:-}
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}
     restart: ${IMMICH_RESTART:-unless-stopped}
-    # extends: # uncomment for hardware acceleration - see https://docs.immich.app/features/ml-hardware-acceleration
-    #   file: hwaccel.ml.yml
-    #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn]
     volumes:
-      - ${VOL_PATH:-/data}/immich/model-cache:/cache
+      - ${VOL_CACHE:-/var/cache}/immich/machine-learning:/cache
     networks:
       - internal
 
@@ -50,7 +43,7 @@ services:
     restart: ${IMMICH_RESTART:-unless-stopped}
     shm_size: 128mb
     volumes:
-      - ${VOL_PATH:-/data}/immich/postgres:/var/lib/postgresql/data
+      - ${VOL_DB:-${VOL_PATH:-/data}}/immich/postgres:/var/lib/postgresql/data
     environment:
       - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD:-ChangeThisPassword}
       - POSTGRES_USER=${IMMICH_DB_USERNAME:-postgres}
