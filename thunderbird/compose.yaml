@@ -1,19 +1,25 @@
-# Thunderbird
+# Thunderbird email client in the browser
+
 services:
   thunderbird:
-    image: ${THUNDERBIRD_IMAGE:-jlesage/thunderbird}
+    image: ${THUNDERBIRD_IMAGE:-jlesage/thunderbird:latest}
     restart: ${THUNDERBIRD_RESTART:-unless-stopped}
     volumes:
       - ${VOL_PATH:-/data}/thunderbird/config:/config
       - ${VOL_PATH:-/data}/thunderbird/export:/export
     environment:
-      - TZ=${THUNDERBIRD_TZ:-America/Vancouver}
+      - TZ=${TZ:-America/Vancouver}
+      - SECURE_CONNECTION=${THUNDERBIRD_SECURE_CONNECTION:-1}
       - WEB_AUTHENTICATION=${THUNDERBIRD_WEB_AUTHENTICATION:-1}
       - WEB_AUTHENTICATION_USERNAME=${THUNDERBIRD_WEB_AUTHENTICATION_USERNAME:-user}
       - WEB_AUTHENTICATION_PASSWORD=${THUNDERBIRD_WEB_AUTHENTICATION_PASSWORD:-ChangeThisPassword}
-      - SECURE_CONNECTION=${THUNDERBIRD_SECURE_CONNECTION:-1}
+      # File manager in the web UI, limited to the export folder
+      - WEB_FILE_MANAGER=${THUNDERBIRD_FILE_MANAGER:-1}
+      - WEB_FILE_MANAGER_ALLOWED_PATHS=/export
+      # VNC off: it would be open to the proxy network without a password
+      - VNC_LISTENING_PORT=-1
     ports:
-      - ${THUNDERBIRD_PORT:-5800}:5800
+      - "${THUNDERBIRD_PORT:-5800}:5800"
     networks:
       - proxy
 
