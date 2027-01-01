@@ -60,6 +60,21 @@ services:
       - nextcloud-redis
     entrypoint: /cron.sh
 
+  # Nextcloud Office backend — browsers connect to it directly, so it needs its own hostname in NPM
+  nextcloud-collabora:
+    image: ${COLLABORA_IMAGE:-collabora/code:latest}
+    restart: ${COLLABORA_RESTART:-unless-stopped}
+    environment:
+      # Only this Nextcloud may open documents
+      - aliasgroup1=https://${NEXTCLOUD_DOMAIN:-cloud.example.com}:443
+      - server_name=${COLLABORA_DOMAIN:-office.example.com}
+      - username=${COLLABORA_USER:-admin}
+      - password=${COLLABORA_PASSWORD:-ChangeThisPassword}
+      # NPM terminates TLS: serve plain http but generate https/wss links
+      - extra_params=--o:ssl.enable=false --o:ssl.termination=true
+    networks:
+      - proxy
+
 networks:
   proxy:
     external: true
