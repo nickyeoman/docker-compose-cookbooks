@@ -82,6 +82,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Gotify](https://gotify.net/) - Self-hosted push notification server for sending messages to apps.  
    *Preferred alternative: [ntfy](https://ntfy.sh/) - simpler pub/sub notification system with mobile and CLI support.*
 
+1. [Harbor](https://goharbor.io/) - Container image registry with scanning, replication and access control.  
+   *Preferred alternative: [Gitea](https://about.gitea.com/) - has a built-in container registry next to your code, supported in this repo as `gitea`. Scan images with [Trivy in Gitea Actions](gitea/docs/trivy-actions.md).*
+
 1. [LinkWarden](https://linkwarden.app/) — Bookmark manager for saving and organizing web links.  
    *Preferred alternative: [Wallabag](https://wallabag.org/) — read-it-later tool for saving articles and offline reading.*
 
