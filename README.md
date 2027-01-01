@@ -91,6 +91,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Harbor](https://goharbor.io/) - Container image registry with scanning, replication and access control.  
    *Preferred alternative: [Gitea](https://about.gitea.com/) - has a built-in container registry next to your code, supported in this repo as `gitea`. Scan images with [Trivy in Gitea Actions](gitea/docs/trivy-actions.md).*
 
+1. [Heimdall](https://heimdall.site/) - Dashboard for organizing links to your apps.  
+   *Preferred alternative: [Novaconium](https://git.4lt.ca/4lt/novaconium) - PHP framework for building websites, not a stack in this repo.*
+
 1. [Homepage](https://gethomepage.dev/) - Dashboard with live widgets for your apps and containers.  
    *Preferred alternative: [Novaconium](https://git.4lt.ca/4lt/novaconium) - PHP framework for building websites, not a stack in this repo.*
 
