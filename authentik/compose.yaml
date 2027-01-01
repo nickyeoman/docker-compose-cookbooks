@@ -1,12 +1,4 @@
 services:
-  redis:
-    image: ${AUTHENTIK_REDIS_IMAGE:-redis:alpine}
-    restart: ${AUTHENTIK_RESTART:-unless-stopped}
-    volumes:
-      - ${VOL_PATH:-/data}/authentik/redis:/data
-    networks:
-      - internal
-
   postgresql:
     image: ${AUTHENTIK_POSTGRES_IMAGE:-postgres:16-alpine}
     restart: ${AUTHENTIK_RESTART:-unless-stopped}
@@ -20,17 +12,16 @@ services:
       - internal
 
   server:
-    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.8.3}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.11.1}
     restart: ${AUTHENTIK_RESTART:-unless-stopped}
     volumes:
-      - ${VOL_PATH:-/data}/authentik/media:/media
+      - ${VOL_PATH:-/data}/authentik/data:/data
       - ${VOL_PATH:-/data}/authentik/custom-templates:/templates
     environment:
       - AUTHENTIK_POSTGRESQL__HOST=postgresql
       - AUTHENTIK_POSTGRESQL__NAME=${PG_DB:-authentik}
       - AUTHENTIK_POSTGRESQL__PASSWORD=${PG_PASS}
       - AUTHENTIK_POSTGRESQL__USER=${PG_USER:-authentik}
-      - AUTHENTIK_REDIS__HOST=redis
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?secret key required}
     ports:
       - "${AUTHENTIK_PORT_HTTP:-9000}:9000"
@@ -40,14 +31,14 @@ services:
       - internal
     depends_on:
       - postgresql
-      - redis
     command: server
+    shm_size: 512mb
 
   worker:
-    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.8.3}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.11.1}
     restart: ${AUTHENTIK_RESTART:-unless-stopped}
     volumes:
-      - ${VOL_PATH:-/data}/authentik/media:/media
+      - ${VOL_PATH:-/data}/authentik/data:/data
       - ${VOL_PATH:-/data}/authentik/certs:/certs
       - ${VOL_PATH:-/data}/authentik/custom-templates:/templates
     environment:
@@ -55,14 +46,13 @@ services:
       - AUTHENTIK_POSTGRESQL__NAME=${PG_DB:-authentik}
       - AUTHENTIK_POSTGRESQL__PASSWORD=${PG_PASS}
       - AUTHENTIK_POSTGRESQL__USER=${PG_USER:-authentik}
-      - AUTHENTIK_REDIS__HOST=redis
       - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?secret key required}
     networks:
       - internal
     depends_on:
       - postgresql
-      - redis
     command: worker
+    shm_size: 512mb
 
 networks:
   proxy:
