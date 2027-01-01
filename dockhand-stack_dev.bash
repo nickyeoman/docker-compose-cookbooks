@@ -16,7 +16,7 @@ Creates a git stack in Dockhand from this repo:
 
 REQUIRED ENV:
   DOCKHAND_URL     e.g. https://dockhand.example.com
-  DOCKHAND_TOKEN   API token (dh_...), Settings -> API Tokens
+  DOCKHAND_TOKEN   API token (dh_...), Profile (your avatar) -> API tokens
 
 OPTIONAL ENV:
   DOCKHAND_REPO    git repository name in Dockhand (default: cookbooks, case-insensitive match)
