@@ -2,7 +2,7 @@
 
 services:
   filebrowser:
-    image: ${FILEBROWSER_IMAGE:-ghcr.io/gtsteffaniak/filebrowser:stable}
+    image: ${FILEBROWSER_IMAGE:-ghcr.io/gtsteffaniak/filebrowser:2-stable}
     restart: ${FILEBROWSER_RESTART:-unless-stopped}
     volumes:
       - ${FILEBROWSER_FILES:-/data/storage}:/srv

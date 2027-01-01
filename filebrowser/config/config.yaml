@@ -1,5 +1,10 @@
+# For FileBrowser Quantum version 2
 # Copy to ${VOL_PATH}/filebrowser/data/config.yaml before first start
 # Reference: https://filebrowserquantum.com/en/docs/configuration/
+http:
+  port: 80
+  # Use the address and HTTPS setting sent by Nginx Proxy Manager
+  trustProxyHeaders: true
 server:
   logging:
     - levels: "info|warning|error"
@@ -7,18 +12,27 @@ server:
     - path: "/srv"
       config:
         defaultEnabled: true
+        # What new users can do; change it per user in Settings
+        defaultPermissions:
+          view: true
+          download: true
+          create: false
+          modify: false
+          delete: false
 userDefaults:
+  listing:
+    singleClick: false
   preview:
     image: true
     popup: true
     video: false
     office: false
     highQuality: false
-  darkMode: true
-  disableSettings: false
-  singleClick: false
-  permissions:
-    admin: false
-    modify: false
-    share: false
-    api: false
+  ui:
+    darkMode: true
+  account:
+    disableSettings: false
+    permissions:
+      admin: false
+      share: false
+      api: false
