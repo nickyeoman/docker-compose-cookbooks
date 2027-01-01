@@ -2,84 +2,98 @@
 
 ## Overview
 
-VS Code
+code-server runs VS Code on your server, and you use it from a web browser.
 
 ## Project Details
 
--   **Project Website:** [Link](https://code.visualstudio.com/)
--   **Container Image:** [Docker Hub](https://hub.docker.com/r/linuxserver/code-server)
--   **Reverse Proxy Port:** `8443`
+-   **Project Repository:** [github.com/coder/code-server](https://github.com/coder/code-server)
+-   **Container Image:** [linuxserver/code-server](https://docs.linuxserver.io/images/docker-code-server/)
+-   **Documentation:** [coder.com/docs/code-server](https://coder.com/docs/code-server)
+-   **Reverse Proxy Port:** `8443` (plain HTTP)
 
 ## Getting Started
 
-1. Start the container: `docker compose up -d`
-2. Open http://localhost:8443 in your browser
-3. Follow the initial setup wizard to configure the application
+1. Copy `sample.env` to `.env` and set `VSCODE_PASSWORD`
+2. Set `VSCODE_PUID` and `VSCODE_PGID` to the user that owns your code
+   (`id username`)
+3. Start the container: `docker compose up -d`
+4. In Nginx Proxy Manager, add a proxy host with **Scheme `http`** →
+   `code-server:8443`, turn on **Websockets Support** and request an SSL
+   certificate
+5. Open your address and sign in with the password
+
+### Set Up Git
+
+In the editor's terminal:
+
+```bash
+git config --global user.name "Name"
+git config --global user.email "your-email@example.com"
+ssh-keygen -t ed25519 -C "your-email@example.com"
+cat ~/.ssh/id_ed25519.pub
+```
+
+Add the printed key to your Gitea or GitHub account.
 
 ## Environment Variable Notes
 
-Data directory:
-```
-- ${VOL_PATH:-./data}/vscode/data:/data
-```
-This is where all your code is stored, it should be set to your 1000 user.  Then you can move your code here as that user.
-
-Config Directory:
-This is your home directory, your ssh keys are stored here.
+    VSCODE_PASSWORD – login password. Leaving it blank in the container turns
+      the login off completely
+    VOL_PROJECTS – host folder you edit (default /data)
+    DEFAULT_WORKSPACE – folder that opens first, as seen in the container
+      (default /data)
+    VSCODE_PUID / VSCODE_PGID – user and group that own your code (default 1000)
+    VSCODE_DOMAIN – base domain for opening dev servers as <port>.<domain>.
+      Needs a wildcard proxy host; leave at localhost otherwise
+    VSCODE_PORT – host port (default 8443)
 
 ## Volume Notes
 
-    /data – host path /data/projects
-    /config – host path /data/vscode/config
+    ${VOL_PROJECTS} → /data – your code
+    ${VOL_PATH}/vscode/config → /config – home folder: settings, extensions and
+      SSH keys. Back it up and keep it private
 
 ## Network Notes
 
-Requires proxy network
+Requires proxy network. Despite the number, port 8443 serves plain HTTP. Use
+Nginx Proxy Manager for HTTPS, because some editor features only work over it.
 
 ## Docker Run
 
 ```bash
 docker run -d \
-  --name vscode \
+  --name=code-server \
+  --restart=unless-stopped \
+  --network=proxy \
+  -e PUID=1000 \
+  -e PGID=1000 \
+  -e PASSWORD=ChangeThisPassword \
+  -e DEFAULT_WORKSPACE=/data \
   -p 8443:8443 \
-  -v /data/projects:/data \
+  -v /data:/data \
   -v /data/vscode/config:/config \
   lscr.io/linuxserver/code-server:latest
 ```
 
-See compose.yaml for the full set of environment variables.
-
 ## Additional Notes / Gotchas
 
-For setup you need to set the user and group ID
-you can do that by using ```id username```
-or by changing the vol with ```chown -R user:group path/```
-
-### Set git info
-
-Open terminal and run:
-```
-git config --global user.name "Name"
-git config --global user.email "your-email@example.com"
-```
-
-You also want to generate a key for your connection:
-```
-ssh-keygen -t ed25519 -C "c@nickyeoman.com"
-cat ~/.ssh/id_ed25519.pub 
-```
+-   **Anyone who signs in gets a terminal and all your files.** Use a strong
+    password, and keep it behind an NPM Access List or a VPN.
+-   **The default folder is all of `/data`,** which includes the other stacks'
+    files. To only share your code, set `VOL_PROJECTS=/data/projects`.
+-   **Can't save files?** The folder must belong to `VSCODE_PUID`:
+    `sudo chown -R 1000:1000 /data/projects`. Don't run that on all of `/data`,
+    or other stacks will break.
+-   **Extensions** come from [Open VSX](https://open-vsx.org/), not Microsoft's
+    store, so a few are missing.
 
 ## Dockhand Stack, Deploy from Git
 
-Cookbooks Repository
-stackname: vscode
-Compose file path: vscode/compose.yaml
-Additional env file (optional): vscode/sample.env
+-   Cookbooks Repository
+-   stackname: vscode
+-   Compose file path: vscode/compose.yaml
+-   Additional env file (optional): vscode/sample.env
 
-Then "Load" vscode/sample.env into the Environmental variables in dockhand
+Then "Load" vscode/sample.env into the Environment variables in dockhand.
 
 Create the Stack
-
-## Nginx Proxy manager
-
-If you are placing this behind NPM then you need to enable web sockets.

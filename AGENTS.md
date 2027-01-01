@@ -32,7 +32,7 @@ These deliberately violate the conventions above — do not "fix" them:
 - `zammad` `zammad-init` service hardcodes `restart: on-failure` (init container)
 - `rocketchat` `rocketchat-mongodb-init` service hardcodes `restart: on-failure` (one-shot replica-set init)
 - `nextcloud/compose-aio.yaml` follows the upstream AIO layout: fixed container/volume names, no env templating, no proxy network
-- `opencode` and `vscode` default `VOL_PROJECTS` to `${VOL_PATH:-/data}/projects` (nested default), not plain `/data`
+- `opencode` defaults `VOL_PROJECTS` to `${VOL_PATH:-/data}/projects` (nested default), not plain `/data`
 - `headscale` sample.env documents `HEADSCALE_DOMAIN`/`HEADSCALE_URL` for the config file even though compose doesn't use them
 
 ## No CI/CD, no dependency management
