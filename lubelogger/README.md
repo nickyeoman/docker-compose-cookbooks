@@ -67,6 +67,11 @@ docker run -d \
 -   Until you enable authentication in Settings, anyone who reaches the
     page has full access — enable it before adding the NPM host, or put
     it behind an Access List / `tinyauth`.
+-   **Keep it updated.** 1.7.6 fixes a critical hole where an uploaded file
+    could run code in another user's browser, and others that let users see
+    or change each other's records.
+-   **Attachments:** only allowed file types can be uploaded. If one is
+    refused, add its extension in the Server Settings Configurator.
 -   Changing the locale later changes how existing numbers display, not
     the stored values.
 -   For OIDC (e.g. `authentik`) the redirect URL must be
