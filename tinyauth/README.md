@@ -7,12 +7,12 @@ Tinyauth is a lightweight login gate for apps behind a reverse proxy
 request; users who aren't signed in are sent to Tinyauth's login page.
 Use it in front of apps with no login of their own (dashboards,
 phpMyAdmin, admin UIs) or as an extra layer. Users come from an env var,
-or OAuth (Google, GitHub, any OIDC provider such as `authentik`), with
+or OAuth (Google, GitHub, any OIDC provider such as `pocket-id` or `authentik`), with
 optional TOTP. For full single sign-on into apps, use `authentik`.
 
 ## Project Details
 
--   **Project Repository:** [github.com/steveiliop56/tinyauth](https://github.com/steveiliop56/tinyauth)
+-   **Project Repository:** [github.com/tinyauthapp/tinyauth](https://github.com/tinyauthapp/tinyauth)
 -   **Container Image:** [ghcr.io/tinyauthapp/tinyauth](https://github.com/tinyauthapp/tinyauth/pkgs/container/tinyauth)
 -   **Documentation:** [tinyauth.app](https://tinyauth.app/docs/getting-started/)
 -   **Reverse Proxy Port:** `3000`
@@ -67,6 +67,12 @@ location /tinyauth {
 Because this block defines `location /`, NPM uses it instead of its own,
 so the `proxy_pass` here is what actually reaches the app.
 
+Keep the `x-original-url` line. It overwrites whatever the visitor sends;
+without it, older versions could be tricked into skipping the login. The
+snippet matches the
+[official NPM guide](https://tinyauth.app/docs/guides/nginx-proxy-manager/),
+so check there for changes when you upgrade.
+
 ## Environment Variable Notes
 
     TINYAUTH_APPURL – public URL of the login page (https)
@@ -120,6 +126,14 @@ On the command line, single-quote the hash and don't double the `$`.
 
 ## Additional Notes / Gotchas
 
+-   **Run 5.2.0 or later.** Older versions have
+    [login bypass flaws](https://github.com/tinyauthapp/tinyauth/security/advisories),
+    one of them critical for nginx and NPM setups. The `v5` tag includes
+    the fixes, but a running container needs a fresh pull.
+-   **Everything is denied behind a second proxy or CDN** — if it adds
+    `X-Forwarded-Host`, 5.2.0 treats the request as spoofed. Add
+    `proxy_set_header x-forwarded-host "";` and
+    `proxy_set_header x-forwarded-uri "";` to `location /tinyauth`.
 -   **Redirect loop or "unauthorized" after login** — the app isn't a
     subdomain of the same parent as `TINYAUTH_APPURL`, or
     `TINYAUTH_SECURECOOKIE=true` while using plain http.
