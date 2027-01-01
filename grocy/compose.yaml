@@ -1,0 +1,30 @@
+# Grocy groceries and household management
+
+services:
+  grocy:
+    image: ${GROCY_IMAGE:-ghcr.io/bbx0/grocy:latest}
+    restart: ${GROCY_RESTART:-unless-stopped}
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ${VOL_PATH:-/data}/grocy/data:/data
+      # The image has no timezone data; use the host's
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - GROCY_CURRENCY=${GROCY_CURRENCY:-CAD}
+      - GROCY_DEFAULT_LOCALE=${GROCY_LOCALE:-en}
+    ports:
+      - "${GROCY_PORT:-9283}:8080"
+    networks:
+      - proxy
+    # Same as the image's own command, plus the timezone for PHP
+    command:
+      - multirun
+      - php-fpm -d date.timezone=${TZ:-America/Vancouver}
+      - nginx -e stderr -c /etc/nginx/nginx.conf
+
+networks:
+  proxy:
+    external: true
