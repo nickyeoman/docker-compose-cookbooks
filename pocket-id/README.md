@@ -36,6 +36,7 @@ Pocket ID is a small OpenID Connect provider where users sign in with passkeys i
 ## Environment Variable Notes
 
     POCKET_ID_URL – public HTTPS address, no path; passkeys and connected apps are tied to it
+    POCKET_ID_PREVIOUS_URL – optional; the old HTTPS address while moving to a new domain (v3.6.0 or later)
     POCKET_ID_ENCRYPTION_KEY – protects signing keys and stored secrets; at least 16 characters
     POCKET_ID_TRUST_PROXY – IP or subnet of the reverse proxy, for real client IPs; never set it to true
     POCKET_ID_ANALYTICS_DISABLED – upstream defaults to false, this stack turns the daily heartbeat off
@@ -79,7 +80,7 @@ docker run -d \
 ## Additional Notes / Gotchas
 
 - **Change the encryption key before the first start.** Pocket ID starts with the `ChangeThisPassword` default without complaint. Swapping the key afterwards stops it from starting; use the [`encryption-key-rotate`](https://pocket-id.org/docs/reference/cli) command instead. If the key is lost, the data can't be recovered.
-- **Don't change the hostname later.** Every saved passkey stops working if it moves.
+- **Pick the hostname carefully.** Passkeys are tied to it. From v3.6.0 you can [move to a new domain](https://pocket-id.org/docs/setup/backups#move-to-a-new-domain): set `POCKET_ID_URL` to the new address and `POCKET_ID_PREVIOUS_URL` to the old one, and keep the old domain pointed at Pocket ID until everyone has made a new passkey. Connected apps need the new address too.
 - **Locked out?** Create a one-hour login link, then add a new passkey within 10 minutes: `docker compose exec pocket-id /app/pocket-id one-time-access-token USERNAME`
 - **Backup without downtime:** `docker compose run --rm -T pocket-id /app/pocket-id export --path - > pocket-id-export.zip`. The ZIP is not encrypted. If you copy the data folder instead, stop the container first.
 - **New clients let nobody in** until you choose who can sign in on the client's **Access** tab.
