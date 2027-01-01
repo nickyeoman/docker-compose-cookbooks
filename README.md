@@ -73,6 +73,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [DumbBudget](https://github.com/DumbWareio/DumbBudget) - Simple budget tracker for income and expenses.  
    *Preferred alternative: [Paisa](https://paisa.fyi/) - personal finance manager built on plain-text [ledger](https://ledger-cli.org/) files, supported in this repo as `paisa`.*
 
+1. [Duplicati](https://duplicati.com/) - Backup tool with a web UI, encryption and scheduling.  
+   *Preferred alternative: [rsync](https://rsync.samba.org/) - simple command-line file copying, run directly on the host instead of in a container.*
+
 1. [Gotify](https://gotify.net/) - Self-hosted push notification server for sending messages to apps.  
    *Preferred alternative: [ntfy](https://ntfy.sh/) - simpler pub/sub notification system with mobile and CLI support.*
 
