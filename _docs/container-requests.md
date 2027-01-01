@@ -5,6 +5,7 @@ These are containers that have been requested to add to the repo.  This used to 
 ## The List
 
 - [Faucet](https://github.com/faucetdb/faucet) - turns SQLite and other SQL databases into a REST API and an MCP server for AI agents. Use 0.1.13 or newer, which fixes access rules being ignored. Start read-only: [SQLite updates and deletes have open bugs](https://github.com/faucetdb/faucet/issues/23)
+- [Penpot](https://github.com/penpot/penpot) - design and prototyping tool, like Figma (was `penpot_dev`)
 
 ## Not in This Repo
 
