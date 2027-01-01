@@ -1,0 +1,52 @@
+services:
+  hedgedoc:
+    image: ${HEDGEDOC_IMAGE:-quay.io/hedgedoc/hedgedoc:1.12.3}
+    restart: ${HEDGEDOC_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/hedgedoc/uploads:/hedgedoc/public/uploads
+    environment:
+      - CMD_DB_DIALECT=postgres
+      - CMD_DB_HOST=hedgedoc-db
+      - CMD_DB_PORT=5432
+      - CMD_DB_DATABASE=hedgedoc
+      - CMD_DB_USERNAME=hedgedoc
+      - CMD_DB_PASSWORD=${HEDGEDOC_DB_PASSWORD:-ChangeThisPassword}
+      - CMD_SESSION_SECRET=${HEDGEDOC_SESSION_SECRET:-ChangeThisPassword}
+      # Public address
+      - CMD_DOMAIN=${HEDGEDOC_DOMAIN:-hedgedoc.example.com}
+      - CMD_PROTOCOL_USESSL=${HEDGEDOC_SSL:-true}
+      - CMD_URL_ADDPORT=${HEDGEDOC_ADDPORT:-false}
+      # Accounts and notes
+      - CMD_EMAIL=${HEDGEDOC_EMAIL_LOGIN:-true}
+      - CMD_ALLOW_EMAIL_REGISTER=${HEDGEDOC_EMAIL_REGISTER:-true}
+      - CMD_ALLOW_ANONYMOUS=${HEDGEDOC_ALLOW_ANONYMOUS:-false}
+      - CMD_DEFAULT_PERMISSION=${HEDGEDOC_DEFAULT_PERMISSION:-editable}
+      - CMD_ALLOW_FREEURL=${HEDGEDOC_ALLOW_FREEURL:-false}
+      - CMD_REQUIRE_FREEURL_AUTHENTICATION=true
+      # Needed so the container can write to the uploads folder
+      - CMD_IMAGE_UPLOAD_TYPE=filesystem
+    ports:
+      - "${HEDGEDOC_PORT:-3002}:3000"
+    networks:
+      - proxy
+      - internal
+    depends_on:
+      - hedgedoc-db
+
+  hedgedoc-db:
+    image: ${HEDGEDOC_POSTGRES_IMAGE:-postgres:18-alpine}
+    restart: ${HEDGEDOC_RESTART:-unless-stopped}
+    volumes:
+      - ${VOL_PATH:-/data}/hedgedoc/db:/var/lib/postgresql
+    environment:
+      - POSTGRES_DB=hedgedoc
+      - POSTGRES_USER=hedgedoc
+      - POSTGRES_PASSWORD=${HEDGEDOC_DB_PASSWORD:-ChangeThisPassword}
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    driver: bridge
