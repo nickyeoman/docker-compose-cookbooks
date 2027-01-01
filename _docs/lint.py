@@ -25,7 +25,6 @@ UNIVERSAL_VARS = {"VOL_PATH", "VOL_PROJECTS", "TZ", "CONFIG_PATH", "LOG_PATH"}
 NO_PROXY_OK = {"pihole", "nginx-proxy-manager"}
 HARDCODED_RESTART_OK = {("zammad", "on-failure"), ("rocketchat", "on-failure")}
 STALE_VARS_OK = {
-    "mailu_dev": None,  # env_file: .env — all vars consumed in-container
     "headscale": {"HEADSCALE_DOMAIN", "HEADSCALE_URL"},  # config-file docs
 }
 
