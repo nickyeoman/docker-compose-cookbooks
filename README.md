@@ -97,6 +97,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Homepage](https://gethomepage.dev/) - Dashboard with live widgets for your apps and containers.  
    *Preferred alternative: [Novaconium](https://git.4lt.ca/4lt/novaconium) - PHP framework for building websites, not a stack in this repo.*
 
+1. [ITFlow](https://itflow.org/) - IT documentation, ticketing and billing for managed service providers.  
+   *Preferred alternative: opendesk - AI helpdesk with a shared inbox for email and live chat, supported in this repo as `opendesk`.*
+
 1. [LinkWarden](https://linkwarden.app/) — Bookmark manager for saving and organizing web links.  
    *Preferred alternative: [Wallabag](https://wallabag.org/) — read-it-later tool for saving articles and offline reading.*
 
