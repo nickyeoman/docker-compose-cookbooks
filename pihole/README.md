@@ -1,82 +1,97 @@
-# PiHole
+# Pi-hole
 
 ## Overview
 
-This Docker Compose project deploys a Pi-hole DNS sinkhole and network-wide ad blocker. It centralizes DNS filtering, logging, and management behind a lightweight containerized service.
+Pi-hole is a DNS server that blocks ads and trackers for your whole network.
+It can also hand out addresses (DHCP) and resolve names for your own devices.
 
 ## Project Details
 
--   **Project Repository:** [Link](https://pi-hole.net/)
--   **Container Image:** [Docker Hub](https://hub.docker.com/r/pihole/pihole)
--   **Compose Example:** [Compose](https://hub.docker.com/r/pihole/pihole)
--   **Documentation:** [Docs](https://docs.docker.com/compose/install/)
--   **Reverse Proxy Port:** `53 (tcp & udp), 80, 443, 67, 123`
+-   **Project Repository:** [github.com/pi-hole/docker-pi-hole](https://github.com/pi-hole/docker-pi-hole)
+-   **Container Image:** [pihole/pihole](https://hub.docker.com/r/pihole/pihole)
+-   **Compose Example:** [Quick Start](https://github.com/pi-hole/docker-pi-hole#quick-start)
+-   **Documentation:** [docs.pi-hole.net](https://docs.pi-hole.net/docker/)
+-   **Reverse Proxy Port:** `8080` (HTTP) or `8443` (HTTPS), on the host
 
 ## Getting Started
 
-1. Start the container: `docker compose up -d`
-2. Open http://localhost:PORT in your browser
-3. Follow the initial setup wizard to configure the application
+1. Make sure nothing else on the host uses port 53. On Ubuntu that's often
+   `systemd-resolved`
+2. Start the container: `docker compose up -d`
+3. Set the admin password:
+   ```bash
+   docker compose exec pihole pihole setpassword
+   ```
+4. Open `http://<host>:8080/admin` and sign in
+5. Point your router's DNS setting at this host's address
 
 ## Environment Variable Notes
 
-Below are the key environment variables commonly used with the Pi-hole container.  
-You can also read more here: https://hub.docker.com/r/pihole/pihole
+    PIHOLE_LISTENING_MODE – ALL (default) answers anyone who can reach port
+      53. LOCAL only answers networks the host is directly connected to
+    TZ – timezone, for logs and the weekly list update
 
-```
-TZ – Your timezone (e.g., "America/Toronto"). Used for correct log timestamps.
-WEBPASSWORD – Password for the Pi-hole admin web interface. If omitted, a random one is generated.
-DNSMASQ_LISTENING – Set to "all" to allow queries from the LAN.
-ServerIP – The host machine’s LAN IP address. Required so Pi-hole can properly generate block pages.
-FTLCONF_LOCAL_IPV4 – Alternative to ServerIP for newer versions; defines Pi-hole’s listening IP.
-INTERFACE – Network interface Pi-hole should bind to (e.g., eth0). Optional if using host networking.
-VIRTUAL_HOST – (Optional) Used with reverse proxies for URL routing.
-```
+Any Pi-hole setting can be set with `FTLCONF_` in front, such as
+`FTLCONF_dns_upstreams`. A setting made this way can't be changed in the web
+page. See [configuration](https://docs.pi-hole.net/docker/configuration/).
+
+The old version 5 names, such as `WEBPASSWORD`, `DNSMASQ_LISTENING` and
+`ServerIP`, don't work in version 6.
 
 ## Volume Notes
 
-Pi-hole uses volumes to persist configuration and query data:
-
-```
-/etc/pihole – Stores Pi-hole configs, gravity lists, custom blocklists, DHCP settings, logs.
-/etc/dnsmasq.d – Stores dnsmasq configuration files used by Pi-hole’s DNS service.
-```
+    ${VOL_PATH}/pihole/etc → /etc/pihole – settings, block lists and query
+      history. Back this up, or use Settings → Teleporter
+    ${VOL_PATH}/pihole/dnsmasq → /etc/dnsmasq.d – your own dnsmasq files.
+      Version 6 ignores them unless misc.etc_dnsmasq_d is on
 
 ## Network Notes
 
-Uses `network_mode: host` (DNS server) — no proxy network.
+Uses `network_mode: host` (DNS server) — no proxy network. In Nginx Proxy
+Manager, use the host's LAN address and port `8080`, not a container name.
 
 ## Docker Run
 
 ```bash
 docker run -d \
-  --name pihole \
+  --name=pihole \
+  --restart=unless-stopped \
+  --network=host \
+  --cap-add=NET_ADMIN --cap-add=SYS_TIME --cap-add=SYS_NICE \
+  -e TZ=America/Vancouver \
+  -e FTLCONF_dns_listeningMode=ALL \
+  -e "FTLCONF_webserver_port=8080o,[::]:8080o,8443os,[::]:8443os" \
   -v /data/pihole/etc:/etc/pihole \
   -v /data/pihole/dnsmasq:/etc/dnsmasq.d \
   pihole/pihole:latest
 ```
 
-See compose.yaml for the full set of environment variables.
-
 ## Additional Notes / Gotchas
 
-DHCP Server: If running Pi-hole as your network DHCP server, the container must run in host networking mode to broadcast DHCP packets correctly.
-
-Networking: Pi-hole works best in host networking mode. If using bridge mode, you must set ServerIP and ensure port 53 (TCP/UDP) is exposed.
-
-Port Conflicts: Nothing else on the host may use port 53. Disable systemd-resolved or any local DNS server if necessary.
-
-Docker + Reverse Proxy: Pi-hole doesn’t always play nicely behind reverse proxies. If using one, forward only the admin interface (port 80) and keep DNS ports (53) exposed directly.
-
-Gravity Updates: Pi-hole updates blocklists daily. If using custom lists, verify they can be fetched without authentication or special headers.
+-   **Never open port 53 to the internet.** Attackers use open DNS servers to
+    flood others. On a server with a public address, block port 53 in the
+    firewall and set `PIHOLE_LISTENING_MODE=LOCAL`.
+-   **Keep it updated.** 2026.12.0 fixes 21 security problems, including one
+    that let anyone who can reach the web page crash Pi-hole without signing
+    in.
+-   **Updates interrupt DNS** for a moment. Pull the new image first, then
+    recreate the container. If this host uses Pi-hole for its own DNS, it can't
+    pull images while Pi-hole is down.
+-   **Ports 8080 and 8443** are also used by other stacks here, such as
+    `vscode` (8443). Change one of them if they share a host.
+-   **DHCP** works because of host networking. Turn off your router's DHCP
+    first.
+-   **Time sync:** Pi-hole can set the host's clock and answer time requests on
+    port 123. Turn that off under Settings if the host already runs a time
+    service.
 
 ## Dockhand Stack, Deploy from Git
 
-Cookbooks Repository
-stackname: pihole
-Compose file path: pihole/compose.yaml
-Additional env file (optional): pihole/sample.env
+-   Cookbooks Repository
+-   stackname: pihole
+-   Compose file path: pihole/compose.yaml
+-   Additional env file (optional): pihole/sample.env
 
-Then "Load" pihole/sample.env into the Environmental variables in dockhand
+Then "Load" pihole/sample.env into the Environment variables in dockhand.
 
 Create the Stack

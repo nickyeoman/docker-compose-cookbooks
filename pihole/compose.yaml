@@ -1,13 +1,16 @@
+# Pi-hole DNS ad blocker
+
 services:
   pihole:
     image: ${PIHOLE_IMAGE:-pihole/pihole:latest}
     restart: ${PIHOLE_RESTART:-unless-stopped}
     volumes:
       - ${VOL_PATH:-/data}/pihole/etc:/etc/pihole
+      # Only read if misc.etc_dnsmasq_d is turned on in Pi-hole's settings
       - ${VOL_PATH:-/data}/pihole/dnsmasq:/etc/dnsmasq.d
     environment:
       - TZ=${TZ:-America/Vancouver}
-      - FTLCONF_dns_listeningMode=ALL
+      - FTLCONF_dns_listeningMode=${PIHOLE_LISTENING_MODE:-ALL}
       - FTLCONF_webserver_port=8080o,[::]:8080o,8443os,[::]:8443os
     network_mode: host
     cap_add:
