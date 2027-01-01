@@ -112,6 +112,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [NocoDB](https://nocodb.com/) - Spreadsheet-style database, like Airtable.  
    *Preferred alternative: [Novaconium](https://git.4lt.ca/4lt/novaconium) - PHP framework for building websites, not a stack in this repo.*
 
+1. [Open Archiver](https://github.com/LogicLabs-OU/OpenArchiver) - Email archive with full-text search.  
+   *Preferred alternative: [Paperless-ngx](https://docs.paperless-ngx.com/) - document archive that can also import email, supported in this repo as `paperless`.*
+
 1. [Portainer](https://www.portainer.io/) - Popular Docker management platform with UI, role-based access, and orchestration features.  
    *Preferred alternative: Dockhand (not linked) - lighter-weight and preferred by the user.*
 
