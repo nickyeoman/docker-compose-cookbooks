@@ -29,7 +29,6 @@ These deliberately violate the conventions above — do not "fix" them:
 
 - `nginx-proxy-manager` creates the `proxy` network itself (`name: proxy`, `driver: bridge`) instead of declaring it external, since it's the first thing started on each host and is run via `docker run` rather than Dockhand
 - `pihole` uses `network_mode: host` (it's a DNS server), so it has no `proxy` network
-- `zammad` `zammad-init` service hardcodes `restart: on-failure` (init container)
 - `rocketchat` `rocketchat-mongodb-init` service hardcodes `restart: on-failure` (one-shot replica-set init)
 - `nextcloud/compose-aio.yaml` follows the upstream AIO layout: fixed container/volume names, no env templating, no proxy network
 - `opencode` defaults `VOL_PROJECTS` to `${VOL_PATH:-/data}/projects` (nested default), not plain `/data`

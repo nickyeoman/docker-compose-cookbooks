@@ -136,6 +136,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Uptime Kuma](https://uptime.kuma.pet/) - Self-hosted monitoring tool for uptime and service checks.  
    *Preferred alternative: [Gatus](https://github.com/TwinProduction/gatus) - code-based health/status dashboard with GitOps-style configuration.*
 
+1. [Zammad](https://zammad.org/) - Helpdesk and ticketing system.  
+   *Preferred alternative: opendesk - AI helpdesk with a shared inbox for email and live chat, supported in this repo as `opendesk`.*
+
 
 
 ## Similar Projects
