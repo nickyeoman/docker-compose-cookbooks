@@ -6,15 +6,23 @@ Docmost is a collaborative wiki and documentation platform, similar to Notion or
 
 ## Project Details
 
-- **Project Repository:** [https://docmost.com/](https://docmost.com/)
+- **Project Repository:** [GitHub](https://github.com/docmost/docmost)
+- **Documentation:** [Docs](https://docmost.com/docs/)
 - **Container Image:** [docmost/docmost](https://hub.docker.com/r/docmost/docmost)
 - **Reverse Proxy Port:** `3000` (internally), mapped to `8000` by default
 
 ## Getting Started
 
 1. In `sample.env`, set `APP_SECRET` (at least 32 characters — `openssl rand -hex 32`), `DB_PASSWORD`, and `APP_URL` to your public URL (e.g. `https://docs.example.com`)
-2. Deploy the stack and open `APP_URL` (or http://localhost:8000) — on first visit you create the workspace and admin account
-3. Start creating spaces and pages
+2. Create the uploads folder on the server. Docmost runs as user 1000 and can't save files if Docker creates it as root:
+
+   ```bash
+   mkdir -p /data/docmost/storage
+   chown 1000:1000 /data/docmost/storage
+   ```
+
+3. Deploy the stack and open `APP_URL` (or http://localhost:8000) — on first visit you create the workspace and admin account
+4. Start creating spaces and pages
 
 ## Environment Variable Notes
 
@@ -54,6 +62,15 @@ docker network create proxy
 This is a multi-service stack — use `docker compose` instead of individual `docker run` commands.
 
 ## Additional Notes / Gotchas
+
+- **Paid features:** writing and sharing docs is free, but SSO, API keys, MCP and AI need a paid licence. Workspaces with up to 2 members can get them with a [free Starter licence](https://customers.docmost.com).
+- **Uploads fail:** the storage folder isn't owned by user 1000. Run `chown -R 1000:1000 /data/docmost/storage`.
+- **No shell in the container:** since 0.98.0, `docker exec -it ... sh` doesn't work. Use `docker logs` to troubleshoot.
+- **Updating:** back up the database first, because updates can change it:
+
+  ```bash
+  docker compose exec -T db pg_dump -U docmost docmost > docmost.sql
+  ```
 
 - **`APP_SECRET` length:** the default `ChangeThisPassword` is too short on purpose — the container won't start until you set a real 32+ character secret.
 - **Reverse proxy:** in Nginx Proxy Manager point the host at `docmost:3000` and enable **Websockets Support** — real-time collaborative editing depends on it.
