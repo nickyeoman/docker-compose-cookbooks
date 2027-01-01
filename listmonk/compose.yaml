@@ -1,6 +1,6 @@
 services:
   listmonk-db:
-    image: ${POSTGRES_IMAGE:-postgres:18.3-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:18-alpine}
     restart: ${POSTGRES_RESTART:-unless-stopped}
     volumes:
       - ${VOL_PATH:-/data}/listmonk/db:/var/lib/postgresql
@@ -9,7 +9,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-ChangeThisPassword}
       - POSTGRES_DB=${POSTGRES_DB:-listmonk}
     networks:
-      - listmonk
+      - internal
 
   listmonk:
     image: ${LISTMONK_IMAGE:-listmonk/listmonk:latest}
@@ -43,8 +43,8 @@ services:
       - "${LISTMONK_PORT:-9000}:${LISTMONK_PORT:-9000}"
 
     networks:
-      - listmonk
       - proxy
+      - internal
 
     hostname: ${LISTMONK_HOSTNAME:-listmonk.example.com}
 
@@ -61,8 +61,7 @@ services:
       ]
 
 networks:
-  listmonk:
-    driver: bridge
-
   proxy:
     external: true
+  internal:
+    driver: bridge

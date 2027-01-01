@@ -16,9 +16,17 @@ initialization/upgrades, and support for reverse proxy integration.
 
 ## Getting Started
 
-1. Start the container: `docker compose up -d`
-2. Open http://localhost:9000 in your browser
-3. Follow the initial setup wizard to configure the application
+1. Copy `sample.env` to `.env` and change `POSTGRES_PASSWORD` and
+   `LISTMONK_ADMIN_PASSWORD`
+2. Start the container: `docker compose up -d`
+3. In Nginx Proxy Manager, add a proxy host → `listmonk:9000` and request an
+   SSL certificate
+4. Sign in with the admin user from `.env`
+5. In **Settings**, set these before you send anything:
+    - **General → Root URL:** your public address. The default is
+      `http://localhost:9000`, which breaks unsubscribe links and images
+    - **General → Default from email:** your own address
+    - **SMTP:** your mail server. The default is only an example
 
 ## Environment Variable Notes
 
@@ -80,22 +88,16 @@ docker network create proxy
 
 Internal application traffic uses the private:
 
-    listmonk
+    internal
 
 bridge network.
 
 ## Docker Run
 
 ```bash
-docker run -d \
-  --name listmonk \
-  -p 9000:9000 \
-  -v /data/listmonk/db:/var/lib/postgresql \
-  -v /data/listmonk/uploads:/listmonk/uploads:rw \
-  listmonk/listmonk:latest
+# Not practical: listmonk needs PostgreSQL and setup commands.
+docker compose up -d
 ```
-
-See compose.yaml for the full set of environment variables.
 
 ## Additional Notes / Gotchas
 
@@ -108,6 +110,20 @@ See compose.yaml for the full set of environment variables.
     on container launch.
 
 -   The install and upgrade commands are idempotent and safe to rerun.
+
+-   **Updates:** 6.2.0 fixes a hole that let limited users read admin
+    password hashes and mail passwords, so don't run anything older.
+-   **Back up before updating.** Version 7 is in beta. When it's released,
+    `latest` will move to it and upgrade the database by itself. To decide
+    when, set `LISTMONK_IMAGE=listmonk/listmonk:v6.2.0`:
+
+    ```bash
+    docker compose exec listmonk-db pg_dump -U listmonk listmonk > listmonk.sql
+    ```
+
+-   Port 9000 is also the default for `authentik` and `mealie`. Change
+    `LISTMONK_PORT` if they share a host, and use that port in Nginx Proxy
+    Manager too.
 
 -   Change all default passwords before exposing publicly.
 
