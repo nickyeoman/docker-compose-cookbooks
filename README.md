@@ -82,6 +82,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Firefly III](https://www.firefly-iii.org/) - Personal finance manager with budgets, bills and bank imports.  
    *Preferred alternative: [Paisa](https://paisa.fyi/) - personal finance manager built on plain-text [ledger](https://ledger-cli.org/) files, supported in this repo as `paisa`.*
 
+1. [Glance](https://github.com/glanceapp/glance) - Dashboard with feeds, weather, bookmarks and service status.  
+   *Preferred alternative: [Novaconium](https://git.4lt.ca/4lt/novaconium) - PHP framework for building websites, not a stack in this repo.*
+
 1. [Gotify](https://gotify.net/) - Self-hosted push notification server for sending messages to apps.  
    *Preferred alternative: [ntfy](https://ntfy.sh/) - simpler pub/sub notification system with mobile and CLI support.*
 
