@@ -124,6 +124,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Passbolt](https://www.passbolt.com/) - Self-hosted password manager built for team collaboration and sharing.  
    *Preferred alternative: [Vaultwarden](https://github.com/dani-garcia/vaultwarden) - lightweight Bitwarden-compatible server, supported in this repo as `vaultwarden`.*
 
+1. [PeerTube](https://joinpeertube.org/) - Self-hosted video sharing, like YouTube.  
+   *Preferred alternative: [Immich](https://immich.app/) - photo and video library with a mobile app, supported in this repo as `immich`.*
+
 1. [Piwigo](https://piwigo.org/) - Self-hosted photo gallery and management software.  
    *Preferred alternative: [Immich](https://immich.app/) - modern photo and video management with mobile app, ML-powered search, and face recognition.*
 
