@@ -74,6 +74,9 @@ compose file.
 -   `SYMFONY__ENV__` variables are written into Wallabag's config on
     startup; after changing one, recreate the container
     (`docker compose up -d --force-recreate`).
+-   **After pulling a new image, run the database migrations.** They don't
+    run on their own. It is safe to run when there is nothing to do:
+    `docker compose exec --user nobody wallabag php bin/console doctrine:migrations:migrate --env=prod --no-interaction`
 -   Changing `WALLABAG_DOMAIN` later breaks existing app/API logins —
     re-enter the server URL in the apps.
 -   Database credentials are only applied on first start; changing them
