@@ -38,8 +38,9 @@ Nginx Proxy Manager handles TLS.
 ## Environment Variable Notes
 
     ROCKETCHAT_ROOT_URL – public https URL; must match the proxy host
-    ROCKETCHAT_IMAGE – pin an exact release (default 9.1.0)
-    ROCKETCHAT_MONGODB_IMAGE – MongoDB 8.x; Rocket.Chat 9.x needs 8.0+
+    ROCKETCHAT_IMAGE – pin an exact release (default 9.1.3)
+    ROCKETCHAT_MONGODB_IMAGE – default 8.0, the version Rocket.Chat
+      releases are built for, supported until 2029
     ROCKETCHAT_REG_TOKEN – optional cloud registration token
     ROCKETCHAT_PORT – host port for direct access (default 8093)
 
@@ -72,6 +73,16 @@ Use the compose file.
 -   `rocketchat-mongodb-init` exiting with code 0 is normal; it is safe on
     every start (it skips if the replica set exists). It intentionally
     uses `restart: on-failure`.
+-   **Don't run anything older than 9.1.3** (or the patched 8.5.8, 8.6.7,
+    8.7.5, 8.8.5, 8.9.4, 9.0.3). A
+    [critical flaw](https://github.com/RocketChat/Rocket.Chat/security/advisories/GHSA-c4hh-x6mf-88r9)
+    lets anyone take over accounts without logging in, and it is being
+    exploited. If an older version was reachable from the internet,
+    upgrading isn't enough: review admin accounts, then reset admin
+    passwords and 2FA and revoke their sessions and access tokens.
+-   **Started on MongoDB 8.2?** This stack used to default to it, but it
+    no longer gets updates. Its data can't be opened by 8.0, so set
+    `ROCKETCHAT_MONGODB_IMAGE` to `8.3-ubi8` instead. Back up first.
 -   **MongoDB won't start / permission denied** — the data folder isn't
     owned by uid 1001.
 -   Plans: workspaces on the Starter plan are limited to 50 users (per
