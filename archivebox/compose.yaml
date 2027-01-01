@@ -2,19 +2,22 @@
 
 services:
   archivebox:
-    image: ${ARCHIVEBOX_IMAGE:-archivebox/archivebox:stable}
+    image: ${ARCHIVEBOX_IMAGE:-archivebox/archivebox:0.9.77}
     restart: ${ARCHIVEBOX_RESTART:-unless-stopped}
     volumes:
       - ${VOL_PATH:-/data}/archivebox:/data
     environment:
-      - ARCHIVEBOX_UID=${ARCHIVEBOX_UID:-1000}
-      - ARCHIVEBOX_GID=${ARCHIVEBOX_GID:-1000}
-      - PYTHONUNBUFFERED=${ARCHIVEBOX_PYTHONUNBUFFERED:-1}
+      - BASE_URL=${ARCHIVEBOX_BASE_URL:-}
+      - PUBLIC_ADD_VIEW=${ARCHIVEBOX_PUBLIC_ADD_VIEW:-False}
+      - ARCHIVEDOTORG_ENABLED=${ARCHIVEBOX_ARCHIVEDOTORG_ENABLED:-True}
+      # Passed only when set: the owner of the data folder is used otherwise
+      - PUID
+      - PGID
     ports:
-      - ${ARCHIVEBOX_PORT:-8000}:8000
+      - "${ARCHIVEBOX_PORT:-8000}:5797"
     networks:
       - proxy
-    command: server --quick-init 0.0.0.0:8000
+    shm_size: 1gb # Chrome needs more than the 64 MB default
 
 networks:
   proxy:
