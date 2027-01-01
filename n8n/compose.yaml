@@ -1,3 +1,5 @@
+# n8n workflow automation
+
 services:
   n8n:
     image: ${N8N_IMAGE:-n8nio/n8n:latest}
@@ -8,19 +10,19 @@ services:
     environment:
       - GENERIC_TIMEZONE=${TZ:-America/Vancouver}
       - TZ=${TZ:-America/Vancouver}
-      - NODE_ENV=production
-      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
-      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
-      - DB_SQLITE_VACUUM_ON_STARTUP=false
-      #- N8N_PORT=${N8N_PORT:-5678}
-      - N8N_PROXY_HOPS=${N8N_PROXY_HOPS:-1}
       - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
       - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL:-http://localhost:5678}
-      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678}
+      - N8N_PROXY_HOPS=${N8N_PROXY_HOPS:-1}
       - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-true}
-      - HOME=/home/node
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      # Folder workflows may read and write; without this n8n refuses /files
+      - N8N_RESTRICT_FILE_ACCESS_TO=/files
+      - N8N_UNVERIFIED_PACKAGES_ENABLED=${N8N_UNVERIFIED_PACKAGES_ENABLED:-false}
+      - N8N_RUNNERS_TASK_TIMEOUT=${N8N_RUNNERS_TASK_TIMEOUT:-60}
     ports:
-      - ${N8N_PORT:-5678}:5678
+      - "${N8N_PORT:-5678}:5678"
     networks:
       - proxy
 
