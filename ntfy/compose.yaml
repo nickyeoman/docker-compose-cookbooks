@@ -12,7 +12,7 @@ services:
     environment:
       - TZ=${TZ:-America/Vancouver}
       - NTFY_BASE_URL=${NTFY_BASE_URL:-https://ntfy.example.com}
-      - NTFY_UPSTREAM_BASE_URL=${NTFY_UPSTREAM_BASE_URL:-https://ntfy.sh}
+      - NTFY_UPSTREAM_BASE_URL=${NTFY_UPSTREAM_BASE_URL-https://ntfy.sh}
       - NTFY_BEHIND_PROXY=true
       - NTFY_CACHE_FILE=/var/lib/ntfy/cache.db
       - NTFY_AUTH_FILE=/var/lib/ntfy/auth.db
