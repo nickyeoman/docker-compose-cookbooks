@@ -79,6 +79,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Etherpad](https://etherpad.org/) - Real-time shared text editor for quick notes and drafts.  
    *Preferred alternatives: [Docmost](https://docmost.com/) for a wiki with organized pages, and [HedgeDoc](https://hedgedoc.org/) for quick shared Markdown notes, supported in this repo as `docmost` and `hedgedoc`.*
 
+1. [Firefly III](https://www.firefly-iii.org/) - Personal finance manager with budgets, bills and bank imports.  
+   *Preferred alternative: [Paisa](https://paisa.fyi/) - personal finance manager built on plain-text [ledger](https://ledger-cli.org/) files, supported in this repo as `paisa`.*
+
 1. [Gotify](https://gotify.net/) - Self-hosted push notification server for sending messages to apps.  
    *Preferred alternative: [ntfy](https://ntfy.sh/) - simpler pub/sub notification system with mobile and CLI support.*
 
