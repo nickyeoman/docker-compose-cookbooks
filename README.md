@@ -55,6 +55,9 @@ Multiple --env-file flags are supported and applied in order.
 
 These are projects that are not supported in this repo and the alternative:
 
+1. [Activepieces](https://www.activepieces.com/) - Automation platform for connecting apps and building workflows.  
+   *Preferred alternative: [n8n](https://n8n.io/) - workflow automation with a visual editor, supported in this repo as `n8n`.*
+
 1. [Dockge](https://dockge.kuma.pet/) - Simple Docker Compose stack manager with a clean UI for deploying and managing containers.
    *Preferred alternative: Dockhand - lighter-weight and preferred by the user.*
 
