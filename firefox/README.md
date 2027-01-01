@@ -6,7 +6,8 @@ Firefox running in a container, used from any web browser (or a VNC
 client). Useful as a remote/isolated browser: a stable session you can
 reach from anywhere, a browser inside your LAN, or a throwaway place to
 open untrusted links. Built on jlesage's GUI base image, so the web UI
-also has clipboard sharing, audio, a file manager and notifications.
+also has a clipboard panel and a file manager for downloads. To use a
+desktop VNC client instead, see [Connect with a VNC Client](docs/vnc.md).
 
 ## Project Details
 
@@ -33,12 +34,19 @@ also has clipboard sharing, audio, a file manager and notifications.
     FIREFOX_DISPLAY_WIDTH / _HEIGHT – virtual screen size (1920x1080)
     FIREFOX_SHM_SIZE – shared memory for the container (default 2g)
     FIREFOX_PORT – host port for the web UI (default 5800)
+    FIREFOX_FILE_MANAGER – file manager in the web UI, limited to the
+      downloads folder (default 1)
+    FIREFOX_VNC_LISTENING_PORT – -1 turns VNC off (default), 5900 turns
+      it on
+    FIREFOX_VNC_PASSWORD – VNC password; only the first 8 characters count
+    FIREFOX_VNC_BIND / FIREFOX_VNC_PORT – host address and port for VNC
+      (default 127.0.0.1 and 5900)
     TZ – timezone (default America/Vancouver)
 
 `SECURE_CONNECTION=1` and `WEB_AUTHENTICATION=1` are fixed in the compose
 file: web authentication only works over the container's HTTPS, and this
 container is a full browser session that must never be open to anyone.
-More options (VNC password, dark mode, language) are listed in the
+More options (sound, dark mode, language) are listed in the
 [image README](https://github.com/jlesage/docker-firefox#environment-variables).
 
 ## Volume Notes
@@ -58,6 +66,9 @@ scheme `https` (NPM doesn't verify the certificate). Using `http` gives a
 502 or "plain HTTP request was sent to HTTPS port". The display is
 streamed over WebSockets, so Websockets Support is required.
 
+VNC is off by default. When it's on, port 5900 is encrypted and only
+published on the server itself (`127.0.0.1`), for use through an SSH tunnel.
+
 ## Docker Run
 
 ```bash
@@ -70,6 +81,9 @@ docker run -d \
   -e WEB_AUTHENTICATION=1 \
   -e WEB_AUTHENTICATION_USERNAME=user \
   -e WEB_AUTHENTICATION_PASSWORD=ChangeThisPassword \
+  -e WEB_FILE_MANAGER=1 \
+  -e WEB_FILE_MANAGER_ALLOWED_PATHS=/config/downloads \
+  -e VNC_LISTENING_PORT=-1 \
   -p 5800:5800 \
   -v /data/firefox/config:/config \
   jlesage/firefox:latest
@@ -84,6 +98,9 @@ docker run -d \
     too small — keep `shm_size` at 2g or more.
 -   Clipboard: use the clipboard panel in the web UI's side menu; direct
     copy/paste between your machine and the remote Firefox may not work.
+-   **Updates:** `latest` is the newest image, but its Firefox comes from
+    Alpine Linux and can be days or weeks behind Mozilla, security fixes
+    included. Pull often, and check the version under Help → About Firefox.
 -   Web traffic leaves from the Docker host's IP, not your device's.
 
 ### Using a VPN (compose-vpn.yaml)
