@@ -14,7 +14,7 @@ Jellyfin is a free, open-source media server. It organizes your movies, shows, m
 
 ### Prepare the shared media folder (once per host)
 
-All media apps run as user `1000` and share `/data/media`. If Docker creates the folder itself it's owned by root, and the apps fail with *"Folder '/media/' is not writable by user 'hotio'"*. Create it with the right owner before first start:
+The media apps share `/data/media`. Sonarr, Radarr and the others run as user `1000`; Jellyfin runs as root. If Docker creates the folder itself it's owned by root, and the apps fail with *"Folder '/media/' is not writable by user 'hotio'"*. Create it with the right owner before first start:
 
 ```bash
 sudo mkdir -p /data/media/{downloads/prowlarr,movies,shows,music,books}
@@ -31,10 +31,10 @@ Open http://localhost:8096 in your browser and complete the setup wizard:
 
    | Library type | Folder |
    |---|---|
-   | Movies | `/movies` |
-   | Shows | `/shows` |
-   | Music | `/music` |
-   | Books | `/books` |
+   | Movies | `/media/movies` |
+   | Shows | `/media/shows` |
+   | Music | `/media/music` |
+   | Books | `/media/books` |
 
 3. Finish the wizard. Jellyfin scans the folders and pulls metadata.
 
@@ -60,7 +60,7 @@ Deploy `compose-gpu.yaml` instead of `compose.yaml`. It uses the same env vars. 
    - **Tone mapping:** turn it on for HDR content. It runs on the GPU.
 4. **Confirm it's working:** play something that needs transcoding. `nvidia-smi` on the host should list a `jellyfin-ffmpeg` process.
 
-**Intel/AMD:** in `compose-gpu.yaml`, remove the `deploy` block and uncomment the `/dev/dri:/dev/dri` device. Then choose VAAPI (AMD) or QSV (Intel) as the hardware acceleration.
+**Intel/AMD:** in `compose-gpu.yaml`, remove the `deploy` block and the two `NVIDIA_` lines, and uncomment `devices`. Then choose VAAPI (AMD) or QSV (Intel) as the hardware acceleration.
 
 ## Environment Variable Notes
 
@@ -70,7 +70,7 @@ Deploy `compose-gpu.yaml` instead of `compose.yaml`. It uses the same env vars. 
 | `JELLYFIN_RESTART` | Restart policy (default: `unless-stopped`) |
 | `JELLYFIN_PORT` | Published port for the web UI (default: `8096`) |
 | `JELLYFIN_URL` | Public URL clients use to reach the server (default: `http://localhost:8096`) — set this to your reverse proxy URL |
-| `JELLYFIN_MEDIA` | Shared media root on the host (default: `/data/media`) — the same folder qBittorrent, Sonarr, Radarr and Bazarr use |
+| `JELLYFIN_MEDIA` | Host folder that contains `media/` (default: `/data`, so `/data/media` is used). Sonarr, Radarr and Bazarr work the same way |
 | `VOL_PATH` | Base path for persistent data volumes (default: `/data`) |
 
 ## Volume Notes
@@ -79,12 +79,9 @@ Deploy `compose-gpu.yaml` instead of `compose.yaml`. It uses the same env vars. 
 |---|---|
 | `${VOL_PATH:-/data}/jellyfin/config` | Configuration, database and metadata |
 | `${VOL_PATH:-/data}/jellyfin/cache` | Transcode and image cache |
-| `${JELLYFIN_MEDIA:-/data/media}/movies` → `/movies` | Movies (Radarr root folder `/media/movies`) |
-| `${JELLYFIN_MEDIA:-/data/media}/shows` → `/shows` | TV shows (Sonarr root folder `/media/shows`) |
-| `${JELLYFIN_MEDIA:-/data/media}/music` → `/music` | Music |
-| `${JELLYFIN_MEDIA:-/data/media}/books` → `/books` | Books |
+| `${JELLYFIN_MEDIA:-/data}/media` → `/media` | Movies, shows, music and books, at the same paths as in Sonarr and Radarr |
 
-Jellyfin mounts only the library subfolders, not `/data/media/downloads`, so half-finished downloads never show up in the library.
+Jellyfin can also see `/media/downloads`. Don't add `/media` itself as a library, or half-finished downloads show up in it.
 
 ## Network Notes
 
@@ -105,10 +102,7 @@ docker run -d \
   -p 8096:8096 \
   -v ${VOL_PATH:-/data}/jellyfin/cache:/cache \
   -v ${VOL_PATH:-/data}/jellyfin/config:/config \
-  -v ${JELLYFIN_MEDIA:-/data/media}/books:/books \
-  -v ${JELLYFIN_MEDIA:-/data/media}/movies:/movies \
-  -v ${JELLYFIN_MEDIA:-/data/media}/music:/music \
-  -v ${JELLYFIN_MEDIA:-/data/media}/shows:/shows \
+  -v ${JELLYFIN_MEDIA:-/data}/media:/media \
   --network proxy \
   --restart unless-stopped \
   jellyfin/jellyfin:latest
@@ -116,6 +110,13 @@ docker run -d \
 
 ## Additional Notes / Gotchas
 
+- **Upgrading to version 12** changes the database, and you can't go back without a backup.
+  1. If you're on a version older than 10.10.7, upgrade to that first by setting `JELLYFIN_IMAGE=jellyfin/jellyfin:10.10.7`.
+  2. Remove any plugins you added from a repository.
+  3. Stop the container and copy `${VOL_PATH}/jellyfin/config`.
+  4. Upgrade, and let the first start finish; it can take a while on a big library.
+  5. Run a full library scan, which is required to bring back alternate versions. Then add your plugins again.
+- **Old apps may stop connecting.** Version 12 turns off an old sign-in method and the old `/emby` addresses. Update your Jellyfin apps and Jellyseerr.
 - **Only port 8096 is published.** HTTPS (8920) is handled by Nginx Proxy Manager. Local network auto-discovery (UDP 1900/7359) won't work through the bridge network, so add the server to clients by URL.
 - **Photos** are left out on purpose — use the Immich stack for photo libraries.
 - **Hardware transcoding** is not in `compose.yaml`. See *GPU transcoding* under Getting Started.

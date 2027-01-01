@@ -1,4 +1,6 @@
 # Jellyfin GPU (NVIDIA) — standalone alternative to compose.yaml
+# Intel/AMD: remove the deploy block and the NVIDIA lines, and uncomment devices
+
 services:
   jellyfin:
     image: ${JELLYFIN_IMAGE:-jellyfin/jellyfin:latest}
@@ -22,6 +24,9 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+    # Intel (QSV) / AMD (VAAPI)
+    # devices:
+    #   - /dev/dri:/dev/dri
 
 networks:
   proxy:
