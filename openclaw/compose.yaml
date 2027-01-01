@@ -1,0 +1,32 @@
+# OpenClaw AI assistant gateway
+
+services:
+  openclaw:
+    image: ${OPENCLAW_IMAGE:-ghcr.io/openclaw/openclaw:extended-stable}
+    restart: ${OPENCLAW_RESTART:-unless-stopped}
+    init: true
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${VOL_PATH:-/data}/openclaw/config:/home/node/.openclaw
+      - ${VOL_PATH:-/data}/openclaw/workspace:/home/node/.openclaw/workspace
+      - ${VOL_PATH:-/data}/openclaw/auth-secrets:/home/node/.config/openclaw
+    environment:
+      - TZ=${TZ:-America/Vancouver}
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN:-ChangeThisPassword}
+      - OPENCLAW_DISABLE_BONJOUR=1
+    ports:
+      - "${OPENCLAW_BIND:-127.0.0.1}:${OPENCLAW_PORT:-18789}:18789"
+    networks:
+      - proxy
+    # Lets OpenClaw reach Ollama or LM Studio running on the host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789"]
+
+networks:
+  proxy:
+    external: true

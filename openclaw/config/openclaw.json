@@ -1,0 +1,14 @@
+// Copy to ${VOL_PATH}/openclaw/config/openclaw.json before first start
+// Reference: https://docs.openclaw.ai/gateway/configuration-reference
+{
+  gateway: {
+    mode: "local",
+    bind: "lan",
+    // Your public address, no trailing slash
+    publicOrigin: "https://openclaw.example.com",
+    // Subnet of the proxy network, from: docker network inspect proxy
+    trustedProxies: ["172.18.0.0/16"],
+    // The token comes from OPENCLAW_GATEWAY_TOKEN
+    auth: { mode: "token" },
+  },
+}
