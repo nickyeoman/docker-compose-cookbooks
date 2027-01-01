@@ -11,7 +11,8 @@ export HEADSCALE_CONTAINER=headscale-headscale-1
 ```bash
 docker exec -it "$HEADSCALE_CONTAINER" headscale nodes list
 docker exec -it "$HEADSCALE_CONTAINER" headscale nodes delete -i <NODE-ID>
-docker exec -it "$HEADSCALE_CONTAINER" headscale preauthkeys expire --user homelab <KEY>   # if the key leaked too
+docker exec -it "$HEADSCALE_CONTAINER" headscale preauthkeys list               # if the key leaked too: find its ID
+docker exec -it "$HEADSCALE_CONTAINER" headscale preauthkeys expire --id <KEY-ID>
 ```
 
 The device is cut off immediately; re-join later with a fresh key if needed.

@@ -14,9 +14,9 @@ export HEADSCALE_CONTAINER=headscale-headscale-1
 2. Point it at your server:
    * **Android** (tested on v1.102.3, Galaxy S25 Ultra): **Settings → Add account**, tap the **three-dot menu (⋮)**, choose the alternate/custom coordination server option, enter `https://headscale.example.com`.
    * **iOS:** on the sign-in screen, choose **Alternate coordination server** before logging in.
-3. Log in. If the app shows a registration key instead of accepting a pre-auth key, approve it on the dedicated server:
+3. Log in. If the app shows a registration ID (`hskey-authreq-...`) instead of accepting a pre-auth key, approve it on the dedicated server:
    ```bash
-   docker exec -it "$HEADSCALE_CONTAINER" headscale nodes register --user homelab --key <KEY-FROM-DEVICE>
+   docker exec -it "$HEADSCALE_CONTAINER" headscale auth register --user homelab --auth-id <ID-FROM-DEVICE>
    ```
 
 ## Laptop / Desktop
@@ -31,6 +31,6 @@ Or approve interactively:
 
 ```bash
 sudo tailscale up --login-server=https://headscale.example.com
-# copy the printed key, then on the dedicated server:
-docker exec -it "$HEADSCALE_CONTAINER" headscale nodes register --user homelab --key <KEY-FROM-DEVICE>
+# open the printed link, copy the ID (hskey-authreq-...), then on the dedicated server:
+docker exec -it "$HEADSCALE_CONTAINER" headscale auth register --user homelab --auth-id <ID-FROM-DEVICE>
 ```

@@ -67,8 +67,8 @@ sudo tailscale up --login-server=https://headscale.example.com --authkey <KEY>
 ## Environment Variable Notes
 
 ```
-HEADSCALE_IMAGE – Headscale image (default: headscale/headscale:latest)
-HEADSCALE_UI_IMAGE – Admin UI image (default: goodieshq/headscale-admin:latest)
+HEADSCALE_IMAGE – Headscale image (default: headscale/headscale:0.29)
+HEADSCALE_UI_IMAGE – Admin UI image (default: goodieshq/headscale-admin:0.28)
 HEADSCALE_RESTART / HEADSCALE_UI_RESTART – Restart policy (default: unless-stopped)
 VOL_PATH – Base path for volumes (default: /data)
 TZ – Timezone (default: America/Vancouver)
@@ -106,7 +106,7 @@ docker run -d \
   -v /data/headscale/config:/etc/headscale \
   -v /data/headscale/data:/var/lib/headscale \
   -v /data/headscale/logs:/var/log/headscale \
-  headscale/headscale:latest \
+  headscale/headscale:0.29 \
   serve
 ```
 
@@ -115,6 +115,8 @@ docker run -d \
 * No valid `config.yaml` → Headscale won't start; `server_url` **must** match your public domain
 * NPM **HTTP/2 Support must be off** or `tailscale up` hangs (`/ts2021` returns 500)
 * Pre-auth key expiration only limits new registrations — joined devices stay connected
+* **Updates:** the `0.29` tag gets every 0.29 fix but won't move to 0.30, which has many breaking changes. The log may mention a newer beta; ignore it
+* Keep Tailscale clients updated too. 0.29 needs 1.80 or newer, and 1.104.4 fixes security holes in Tailscale SSH
 * SQLite by default (no external DB)
 * MagicDNS base domain is `tailnet.local`; change it in `config.yaml` if it clashes with your LAN DNS
 
