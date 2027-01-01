@@ -5,7 +5,8 @@ services:
     image: ${ADMINER_IMAGE:-adminer:latest}
     restart: ${ADMINER_RESTART:-unless-stopped}
     tmpfs:
-      - /var/lib/php:rw,noexec,nosuid,size=64M
+      # Sessions and uploads. Keep noexec: it blocks running uploaded files
+      - /tmp:rw,noexec,nosuid,size=256M
     environment:
       - ADMINER_DEFAULT_SERVER=${ADMINER_DEFAULT_SERVER:-mariadb}
       - ADMINER_DESIGN=${ADMINER_DESIGN:-}

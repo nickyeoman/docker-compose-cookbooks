@@ -36,8 +36,9 @@ More options (plugins): [image documentation](https://hub.docker.com/_/adminer).
 
 ## Volume Notes
 
-No persistent volumes. PHP sessions live on a 64 MB tmpfs, so logins
-end when the container restarts.
+No persistent volumes. Sessions and uploads live in memory at `/tmp` (up
+to 256 MB), so logins end when the container restarts. Keep the `noexec`
+option: it stops anyone from running a file they upload.
 
 ## Network Notes
 
@@ -70,7 +71,7 @@ docker run -d \
   --name=adminer \
   --restart=unless-stopped \
   --network=proxy \
-  --tmpfs /var/lib/php:rw,noexec,nosuid,size=64M \
+  --tmpfs /tmp:rw,noexec,nosuid,size=256M \
   -e ADMINER_DEFAULT_SERVER=mariadb \
   -p 8087:8080 \
   adminer:latest
@@ -78,14 +79,19 @@ docker run -d \
 
 ## Additional Notes / Gotchas
 
+-   **Run 6.3.4 or newer.** Older versions let anyone who can open the
+    login page run code on the server
+    ([GHSA-ppcf-545x-q33p](https://github.com/vrana/adminer/security/advisories/GHSA-ppcf-545x-q33p)).
+    The version is shown next to the Adminer name on the page.
+-   Security fixes come out often, so pull the image regularly, or stop the
+    stack when you aren't using it.
 -   The login page lets anyone try passwords against every database
     Adminer can reach. Don't expose it without an Access List,
     `tinyauth`, or a VPN, and attach only the networks you need.
 -   Adminer refuses logins with an empty password by design.
--   For SQLite, the database file must be inside the container (mount
-    it); Adminer also requires a password for SQLite unless a plugin is
-    configured.
--   Large imports are limited by PHP's upload size and NPM's
+-   SQLite files need a mount and a password file first. See
+    [Open SQLite Databases in Adminer](docs/sqlite.md).
+-   Large imports are limited to 128 MB by the image, and by NPM's
     `client_max_body_size`; for big dumps use the database CLI instead.
 
 ## Dockhand Stack, Deploy from Git
