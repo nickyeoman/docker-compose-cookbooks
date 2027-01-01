@@ -64,6 +64,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Dockge](https://dockge.kuma.pet/) - Simple Docker Compose stack manager with a clean UI for deploying and managing containers.
    *Preferred alternative: Dockhand - lighter-weight and preferred by the user.*
 
+1. [Docusaurus](https://docusaurus.io/) - Static site generator for documentation websites.  
+   *Preferred alternative: [Novaconium](https://git.4lt.ca/4lt/novaconium) - PHP framework for building websites, not a stack in this repo.*
+
 1. [Dozzle](https://dozzle.dev/) — Real-time Docker log viewer web UI.  
    *Preferred alternative: Dockhand has built-in log viewing, making Dozzle redundant.*
 
