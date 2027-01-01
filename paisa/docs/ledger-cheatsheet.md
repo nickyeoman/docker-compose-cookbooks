@@ -163,7 +163,7 @@ difference to `Equity:RetainedEarnings`. A profit shows as a negative
 
 ## CLI commands (inside the container)
 
-Run them with `docker compose exec paisa sh` (or open the container console in Dockhand), then `cd /root/Documents/paisa`:
+Run them with `docker compose exec paisa sh` (or open the container console in Dockhand), then `cd /data/paisa`:
 
 | Command                                   | Shows                          |
 | ----------------------------------------- | ------------------------------ |

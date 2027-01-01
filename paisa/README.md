@@ -27,8 +27,10 @@ budgets, and transaction management.
        draws, T2125 expense categories
    -   `corporation/` — small BC corporation: share capital, shareholder
        loan, payroll, WorkSafeBC
-2. Deploy the stack. Paisa creates `paisa.db` in the same folder.
-3. Open http://localhost:7500 in your browser.
+2. Make sure user 1000 owns the folder, or set `PAISA_UID` and `PAISA_GID`
+   to its owner: `sudo chown -R 1000:1000 /data/paisa`
+3. Deploy the stack. Paisa creates `paisa.db` in the same folder.
+4. Open http://localhost:7500 in your browser.
 
 To explore first, see [docs/demo.md](docs/demo.md) for the sample books of
 Demolition Company Ltd. For ledger syntax, see
@@ -42,12 +44,13 @@ especially the section on closing entries.
     PAISA_RESTART – restart policy (default unless-stopped)
     VOL_PATH – host base path; the ledger git repo is VOL_PATH/paisa (default /data)
     PAISA_PORT – host port for the web UI (default 7500)
+    PAISA_UID / PAISA_GID – user and group that own the files (default 1000)
 
 ## Volume Notes
 
 One volume holds everything:
 
--   `/root/Documents/paisa` — `paisa.yaml`, `*.ledger`, `sheets/`, and
+-   `/data/paisa` — `paisa.yaml`, `*.ledger`, `sheets/`, and
     `paisa.db`; `${VOL_PATH:-/data}/paisa` on the host
 
 The compose file appends `/paisa` to `VOL_PATH`, so the folder is always
@@ -65,7 +68,9 @@ Requires proxy network
 docker run -d \
   --name=paisa \
   -p 7500:7500 \
-  -v /data/paisa:/root/Documents/paisa \
+  --user 1000:1000 \
+  -e PAISA_DISABLE_LOG_FILE=true \
+  -v /data/paisa:/data/paisa \
   ananthakumaran/paisa:latest
 ```
 
@@ -78,7 +83,11 @@ docker run -d \
 -   `config/paisa.yaml` uses CAD, en-US number formatting,
     America/Vancouver, a January fiscal year, and no login. Add
     `user_accounts` before exposing Paisa through the proxy.
--   The container runs as root; files it writes are root-owned.
+-   **Upgrading to 0.8.2 or newer:** the folder inside the container moved to
+    `/data/paisa`, and Paisa no longer runs as root. Your files stay where they
+    are on the host. Stop the stack, back up the folder, run the `chown` from
+    step 2, then deploy. An old compose file with the new image starts with
+    empty books.
 -   With `strict: "yes"`, Paisa's editor checks each file on its own
     (`ledger --pedantic` on just that file), so every `.ledger` file that
     posts to accounts starts with `include accounts.ledger`. Without it

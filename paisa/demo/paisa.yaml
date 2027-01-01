@@ -1,6 +1,6 @@
 # Paisa config for Demolition Company Ltd. (demo)
 # Incorporated in BC 2025/12/01; 100 shares (66 Class A voting, 34 Class B non-voting)
-# Git repo: ${VOL_PATH:-/data}/paisa, mounted at /root/Documents/paisa
+# Git repo: ${VOL_PATH:-/data}/paisa, mounted at /data/paisa
 # Reference: https://paisa.fyi/reference/config/
 
 # Relative paths resolve from this file's directory (in git)

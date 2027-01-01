@@ -75,10 +75,10 @@ schedule_al:
   - code: loan
     accounts:
       - Liabilities:Loan:*
-  - code: home
+  - code: immovable
     accounts:
       - Assets:Home
-  - code: mortgage
+  - code: liability
     accounts:
       - Liabilities:Mortgage
 

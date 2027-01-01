@@ -6,13 +6,19 @@ services:
     restart: ${PAISA_RESTART:-unless-stopped}
 
     volumes:
-      - ${VOL_PATH:-/data}/paisa:/root/Documents/paisa
+      - ${VOL_PATH:-/data}/paisa:/data/paisa
+
+    environment:
+      - PAISA_DISABLE_LOG_FILE=true
 
     ports:
       - "${PAISA_PORT:-7500}:7500"
 
     networks:
       - proxy
+
+    # Must own the files in the paisa folder
+    user: "${PAISA_UID:-1000}:${PAISA_GID:-1000}"
 
 networks:
   proxy:

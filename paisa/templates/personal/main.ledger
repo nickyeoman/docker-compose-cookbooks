@@ -1,5 +1,5 @@
 ; TODO: Your Name — personal books (BC, Canada)
-; Ledger git repo: ${VOL_PATH:-/data}/paisa, mounted at /root/Documents/paisa
+; Ledger git repo: ${VOL_PATH:-/data}/paisa, mounted at /data/paisa
 ; Calendar year (January 1 to December 31), matching the personal tax year
 ;
 ; Add a file per year (2027.ledger, ...) and include it below.
