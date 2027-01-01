@@ -115,6 +115,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Open Archiver](https://github.com/LogicLabs-OU/OpenArchiver) - Email archive with full-text search.  
    *Preferred alternative: [Paperless-ngx](https://docs.paperless-ngx.com/) - document archive that can also import email, supported in this repo as `paperless`.*
 
+1. [Outline](https://www.getoutline.com/) - Team wiki and knowledge base.  
+   *Preferred alternative: [Docmost](https://docmost.com/) - wiki with organized pages and real-time editing, supported in this repo as `docmost`.*
+
 1. [Portainer](https://www.portainer.io/) - Popular Docker management platform with UI, role-based access, and orchestration features.  
    *Preferred alternative: Dockhand (not linked) - lighter-weight and preferred by the user.*
 
