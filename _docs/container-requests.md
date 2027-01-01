@@ -13,3 +13,4 @@ These are not in this repo. Don't add them back unless there is a new reason to.
 - [ComfyUI](https://github.com/comfyanonymous/ComfyUI) - AI image generation (was `comfyui_dev`)
 - [Dashy](https://github.com/Lissy93/dashy) - dashboard for apps and links (was `dashy_dev`)
 - [Fider](https://github.com/getfider/fider) - feedback board where people suggest and vote on ideas; needs working email, because sign-in uses emailed links (was `fider_dev`)
+- [Pangolin](https://github.com/fosrl/pangolin) - tunnel and reverse proxy for reaching services behind a home router (was `pangolin_dev`). `headscale` is the better choice here
