@@ -76,6 +76,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [Duplicati](https://duplicati.com/) - Backup tool with a web UI, encryption and scheduling.  
    *Preferred alternative: [rsync](https://rsync.samba.org/) - simple command-line file copying, run directly on the host instead of in a container.*
 
+1. [Etherpad](https://etherpad.org/) - Real-time shared text editor for quick notes and drafts.  
+   *Preferred alternatives: [Docmost](https://docmost.com/) for a wiki with organized pages, and [HedgeDoc](https://hedgedoc.org/) for quick shared Markdown notes, supported in this repo as `docmost` and `hedgedoc`.*
+
 1. [Gotify](https://gotify.net/) - Self-hosted push notification server for sending messages to apps.  
    *Preferred alternative: [ntfy](https://ntfy.sh/) - simpler pub/sub notification system with mobile and CLI support.*
 
