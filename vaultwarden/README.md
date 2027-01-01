@@ -38,7 +38,8 @@ extensions and mobile apps.
       still works but logs a warning. Comment out to disable /admin
     VAULT_LOG_LEVEL – trace|debug|info|warn|error|off (default warn)
     SMTP_* – optional mail settings for invitations, 2FA email and
-      password hints; set all or none
+      password hints. Needs at least SMTP_HOST and SMTP_FROM; leave
+      unused ones unset, since empty values stop the container starting
     VAULT_PORT – host port for the web UI (default 8083)
 
 See the [wiki](https://github.com/dani-garcia/vaultwarden/wiki) for
@@ -50,7 +51,9 @@ the full configuration reference.
     This is the entire vault; back it up. Contents:
     -   `db.sqlite3` (+ `-wal`/`-shm`) — the database. Back up with
         `sqlite3 db.sqlite3 ".backup backup.sqlite3"` (or stop the
-        container first) — copying a live file can corrupt it
+        container first) — copying a live file can corrupt it. Without
+        `sqlite3` on the host, use the built-in command:
+        `docker compose exec vaultwarden /vaultwarden backup`
     -   `attachments/`, `sends/` — file attachments and Send files
     -   `rsa_key*` — token signing keys; losing them logs everyone out
     -   `config.json` — settings saved from the admin page; these
@@ -87,6 +90,11 @@ Use single quotes around the hash on the command line (no `$$` escaping).
     otherwise Compose interpolates it and login silently fails.
 -   Settings saved in the admin page go to `/data/config.json` and win
     over env vars — if an env change seems ignored, check there.
+-   Keep the server and apps up to date together. Clients 2026.12.0 and
+    newer need Vaultwarden 1.38.0 or later, and accounts created on
+    1.38.0 don't work with clients older than 2026.10.1.
+-   Invalid settings stop the container from starting (since 1.37.5).
+    If it keeps restarting, check `docker compose logs vaultwarden`.
 -   WebSocket notifications are served on the main port since
     Vaultwarden 1.29; no separate port 3012 proxying is needed.
 -   [Disable registration of new users](https://github.com/dani-garcia/vaultwarden/wiki/Disable-registration-of-new-users)

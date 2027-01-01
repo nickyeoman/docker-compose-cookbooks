@@ -13,14 +13,15 @@ services:
       - SIGNUPS_ALLOWED=${VAULT_SIGNUPS_ALLOWED:-false}
       - INVITATIONS_ALLOWED=${VAULT_INVITATIONS_ALLOWED:-true}
       - SHOW_PASSWORD_HINT=${VAULT_SHOW_PASSWORD_HINT:-false}
-      - ADMIN_TOKEN=${VAULT_ADMIN_TOKEN}
+      - ADMIN_TOKEN=${VAULT_ADMIN_TOKEN:-}
       - LOG_LEVEL=${VAULT_LOG_LEVEL:-warn}
-      - SMTP_HOST=${SMTP_HOST}
-      - SMTP_FROM=${SMTP_FROM}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_SECURITY=${SMTP_SECURITY:-starttls}
-      - SMTP_USERNAME=${SMTP_USERNAME}
-      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      # Passed only when set: Vaultwarden won't start with empty SMTP values
+      - SMTP_HOST
+      - SMTP_FROM
+      - SMTP_PORT
+      - SMTP_SECURITY
+      - SMTP_USERNAME
+      - SMTP_PASSWORD
 
     ports:
       - "${VAULT_PORT:-8083}:80"
