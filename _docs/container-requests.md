@@ -4,7 +4,7 @@ These are containers that have been requested to add to the repo.  This used to 
 
 ## The List
 
-** Intentionally Blank, No Current Requests **
+- [Faucet](https://github.com/faucetdb/faucet) - turns SQLite and other SQL databases into a REST API and an MCP server for AI agents. Use 0.1.13 or newer, which fixes access rules being ignored. Start read-only: [SQLite updates and deletes have open bugs](https://github.com/faucetdb/faucet/issues/23)
 
 ## Not in This Repo
 
