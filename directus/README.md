@@ -74,13 +74,26 @@ Not practical — Directus needs MariaDB and Redis. Use the compose file.
     1000; see Getting Started step 1.
 -   **Reset a password** — from the host:
     `docker compose exec directus npx directus users passwd --email admin@example.com --password 'NewPassword'`
--   **Licence:** Directus uses the Monospace Sustainable Core License —
-    free for individuals and organisations under $5M annual revenue and
-    fewer than 50 employees; larger organisations need a paid licence.
+-   **Licence limits:** since version 12, an install without a licence
+    key is limited to 3 Studio users and 25 collections, with no SSO.
+    Translation and junction tables count as collections. Individuals,
+    and organisations under $5M annual revenue with fewer than 50
+    employees, can apply for a free licence without these limits: the
+    [Open Innovation Grant](https://directus.com/docs/licensing/overview).
+    Set `DIRECTUS_PUBLIC_URL` first, then add the key in the Studio under
+    **Settings → License**. Changing the URL later means applying it again.
+-   **Upgrading from version 11:** these limits start 30 days after the
+    upgrade, so get a licence first if you are over them.
+-   **AI access (MCP):** sign-in for AI clients is on by default since
+    12.8.0, but MCP itself stays off until you enable it in
+    **Settings → AI**.
 -   Directus officially recommends Postgres; MariaDB (`DB_CLIENT=mysql`)
     is supported. Switching later means migrating data, so choose first.
--   Major versions can include breaking changes; pin the tag and read the
-    release notes before upgrading.
+-   **Updating:** the `12` tag follows every 12.x release, and minor
+    versions can include breaking changes. Back up the database and read
+    the [release notes](https://github.com/directus/directus/releases)
+    before pulling. Run 12.7.0 or later, which fixes ways to crash the
+    server without signing in.
 
 ## Dockhand Stack, Deploy from Git
 
