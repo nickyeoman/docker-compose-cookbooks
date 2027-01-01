@@ -14,7 +14,7 @@ Self Hosted Git repository.
 ## Getting Started
 
 1. Start the container: `docker compose up -d`
-2. Open http://localhost:22 in your browser
+2. Open http://localhost:3000 in your browser
 3. Follow the initial setup wizard to configure the application
 
 ## Environment Variable Notes
@@ -51,6 +51,12 @@ See compose.yaml for the full set of environment variables.
 ### 1000 User
 
 We use the 1000 user without option to change.
+
+### Container Registry
+
+Gitea has a built-in registry for container images, so there is no need to run Harbor as well. Sign in with `docker login git.example.com` and name images `git.example.com/OWNER/IMAGE:TAG`.
+
+To check images for vulnerabilities before they are pushed, see [Scan Images with Trivy in Gitea Actions](docs/trivy-actions.md).
 
 ## Dockhand Stack, Deploy from Git
 
