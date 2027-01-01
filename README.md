@@ -103,6 +103,9 @@ These are projects that are not supported in this repo and the alternative:
 1. [LinkWarden](https://linkwarden.app/) — Bookmark manager for saving and organizing web links.  
    *Preferred alternative: [Wallabag](https://wallabag.org/) — read-it-later tool for saving articles and offline reading.*
 
+1. [MailHog](https://github.com/mailhog/MailHog) - Catches test email from apps, no longer maintained.  
+   *Preferred alternative: [Mailpit](https://mailpit.axllent.org/) - maintained replacement that uses the same ports, supported in this repo as `mailpit`.*
+
 1. [Portainer](https://www.portainer.io/) - Popular Docker management platform with UI, role-based access, and orchestration features.  
    *Preferred alternative: Dockhand (not linked) - lighter-weight and preferred by the user.*
 
