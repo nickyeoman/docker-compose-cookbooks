@@ -75,8 +75,7 @@ Compose.
     [migration guide](https://docs.paperless-ngx.com/migration-v3/) if you
     changed OCR, consumer or database settings. The search index is rebuilt on
     the first start.
--   **Archiving email:** add the account under **Mail**, then a mail rule. See
-    the `stalwart` stack for a mail server to go with it.
+-   **Archiving email:** add the account under **Mail**, then a mail rule.
 -   **MariaDB** upgrades its own files when the image moves to a new version.
     Run the exporter before big updates.
 
